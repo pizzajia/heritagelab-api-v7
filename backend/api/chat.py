@@ -12,6 +12,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from backend import config
+from backend.db import database
+from backend.services import contest
 from backend.middlewares.auth import get_current_user
 from backend.models.schemas import UserOut
 from backend.services import chat_service, deepseek_client, quota_service
@@ -51,6 +53,29 @@ class ChatRequest(BaseModel):
         return value
 
 
+class Redeem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str
+
+
+@router.get("/contest/status")
+def contest_status(current_user: UserOut = Depends(get_current_user)):
+    with database.get_connection() as db:
+        result = ok(contest.snapshot(db, current_user.user_id))
+    result.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post("/contest/redeem")
+def redeem(payload: Redeem, current_user: UserOut = Depends(get_current_user)):
+    try:
+        if len(payload.code) > 80:
+            raise contest.Denied("体验码格式不正确。")
+        return ok(contest.bind(current_user.user_id, payload.code))
+    except contest.Denied as exc:
+        return fail(40303, message=str(exc))
+
+
 @router.post("/chat")
 def chat(payload: ChatRequest, request: Request,
          current_user: UserOut = Depends(get_current_user)) -> JSONResponse:
@@ -74,8 +99,10 @@ def chat(payload: ChatRequest, request: Request,
         return fail(40001, message="会话不存在或已失效，请新建对话后重试")
     except chat_service.ChatBusyError:
         return fail(42901, message="这次提问正在处理中，请勿重复发送")
+    except contest.Denied as exc:
+        return fail(40303, message=str(exc))
     except quota_service.QuotaExhausted:
-        return fail(42902)
+        return fail(42902, message="此项体验额度已用完。")
     except quota_service.QuotaLockTimeout:
         return fail(42901, message="当前访问较多，请稍后重试")
     except quota_service.QuotaStateError:

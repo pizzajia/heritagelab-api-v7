@@ -15,7 +15,7 @@ import re
 import uuid
 
 from backend.db import database
-from backend.services import deepseek_client, heritage_service, quota_service
+from backend.services import contest, deepseek_client, heritage_service, quota_service
 from backend.utils import time_utils
 
 logger = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ SWITCH_MARKERS = (
 )
 
 SYSTEM_PROMPT = (
-    "你是“AI 非遗文化创作工坊”的中文问答助手，只回答中国非物质文化遗产相关的知识、"
+    "你是“非遗文化工坊”的中文问答助手，只回答中国非物质文化遗产相关的知识、"
     "工艺说明与创作建议。要求：\n"
     "1. 只依据【站内资料】与你确知的通识作答，不得编造名录批次、入选年份、级别、"
     "申报地区、传承人或参考网址。\n"
@@ -456,6 +456,7 @@ def answer(user_id, message, session_id="", db_path=None, client=None,
     history = recent_history(session, db_path) if session else []
     context, pending = build_context(items, db_path, focus=focus)
 
+    messages = contest.compact(build_messages(history, context, question))
     reservation = quota_service.reserve_quota(
         user_id, "chat", rid, db_path=db_path, moment=moment,
         provider="deepseek", model=config_model())
@@ -466,7 +467,7 @@ def answer(user_id, message, session_id="", db_path=None, client=None,
     # 名额已预留，调用上游；会话改为“上游成功后再建”，避免失败/超时留下空会话
     caller = client or deepseek_client.chat_completions
     try:
-        reply = caller(build_messages(history, context, question))
+        reply = caller(messages)
     except deepseek_client.UpstreamTimeout:
         quota_service.finish_quota(user_id, rid, "timeout", db_path=db_path,
                                    moment=moment, error_code=50401)

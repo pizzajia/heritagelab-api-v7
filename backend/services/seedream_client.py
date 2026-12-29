@@ -191,7 +191,8 @@ def build_request(prompt, size, model=None, response_format=None, watermark=None
         "response_format": fmt,
         "watermark": config.ARK_IMAGE_WATERMARK if watermark is None else bool(watermark),
     }
-    # 5.0 系列支持 output_format；4.x 只输出 jpeg，保持不传以免触发非法参数。
+    # Flash 的单图接口即便传 disabled 也拒绝组图参数 (HTTP 400 InvalidParameter)。
+    # 不发送组图字段或工具，保持单图默认行为。
     if "png" in spec["output_formats"]:
         body["output_format"] = "png"
     return body
@@ -242,7 +243,7 @@ def diagnose_failure(status, code="", uncertain=False, sensitive=False):
         return "account_overdue"
     if sensitive or "sensitivecontent" in text or "riskdetection" in text:
         return "content_sensitive"
-    if ("ratelimit" in text or "throttl" in text or "quota" in text
+    if (status == 429 or "ratelimit" in text or "throttl" in text or "quota" in text
             or "toomanyrequests" in text or "insufficient" in text):
         return "quota_or_rate_limit"
     if ("authentication" in text or "unauthorized" in text
@@ -257,8 +258,6 @@ def diagnose_failure(status, code="", uncertain=False, sensitive=False):
         return "auth"
     if status == 403:
         return "permission_or_access"
-    if status == 429:
-        return "quota_or_rate_limit"
     if status == 404:
         return "model_or_endpoint"
     if status in (400, 408, 409, 422):
@@ -302,8 +301,10 @@ def parse_response(payload):
         error = item["error"] if isinstance(item["error"], dict) else {}
         code = str(error.get("code") or "")
         message = str(error.get("message") or "图片生成失败")
-        # 单图失败时官方 usage.generated_images 为 0，属于未计费，可确认失败
-        raise UpstreamError(message, code=code, uncertain=False, sensitive=_is_sensitive(code))
+        # 缺少生成量或已生成图片时，不能假定上游没有计费。
+        count = usage.get("generated_images")
+        raise UpstreamError(message, code=code, uncertain=not (type(count) is int and count == 0),
+                            sensitive=_is_sensitive(code))
 
     b64_json = item.get("b64_json")
     url = item.get("url")

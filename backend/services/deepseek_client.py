@@ -115,6 +115,9 @@ def chat_completions(messages, api_key=None, base_url=None, model=None,
     except (socket.timeout, TimeoutError):
         raise UpstreamTimeout("上游调用超时")
     except urllib.error.HTTPError as exc:
+        if exc.code in (401, 402, 403):
+            from backend.services import contest
+            contest.pause("chat")
         # 只保留状态码，不把上游错误正文写进日志或响应
         raise UpstreamError("上游返回 HTTP %s" % exc.code)
     except urllib.error.URLError as exc:

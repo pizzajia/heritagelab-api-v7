@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict
 
 from backend import config
+from backend.services import contest
 from backend.middlewares.auth import get_current_user
 from backend.models.schemas import UserOut
 from backend.services import image_service, image_storage, quota_service, seedream_client
@@ -88,8 +89,10 @@ def generate_image(payload: ImageRequest, request: Request,
     except image_service.ImageSaveError as exc:
         # 50002 是已登记的业务错误码，允许返回我们写好的中文提示
         return fail(50002, message=str(exc))
+    except contest.Denied as exc:
+        return fail(40303, message=str(exc))
     except quota_service.QuotaExhausted:
-        return fail(42902)
+        return fail(42902, message="此项体验额度已用完。")
     except quota_service.QuotaLockTimeout:
         return fail(42901, message="当前访问较多，请稍后重试")
     except quota_service.QuotaStateError:

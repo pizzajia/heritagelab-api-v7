@@ -366,11 +366,21 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
                                    moment=moment, error_code=40003 if exc.sensitive else 50201)
         if exc.sensitive:
             raise ImageRejected("创作描述或生成结果未通过内容审核，本次未消耗额度")
-        if exc.diagnostic()["category"] == "account_overdue":
+        category = exc.diagnostic()["category"]
+        if category in ("auth", "account_overdue", "permission_or_access"):
+            from backend.services import contest
+            contest.pause("image")
+        if category == "account_overdue":
             raise ImageUpstreamFailed(
                 "图片生成失败，生图服务账号欠费。请联系站点管理员处理，本次未扣站内额度。",
                 reason="account_overdue")
-        raise ImageUpstreamFailed("图片生成失败，请稍后再试")
+        # 返回本地分类，绝不传出上游正文、凭据或请求参数。
+        notice = {"auth": "生图鉴权失败，已暂停服务。",
+                  "permission_or_access": "模型访问受限，已暂停服务。",
+                  "quota_or_rate_limit": "模型限流或服务额度不足。",
+                  "model_or_endpoint": "模型或接入点当前不可用。",
+                  "request_parameter": "模型未接受生图参数，请联系管理员。"}
+        raise ImageUpstreamFailed(notice.get(category, "图片生成失败，请联系管理员核查"), reason=category)
     except Exception:
         # 未知异常同样无法确认上游是否已生成，按 unknown 保守处理
         quota_service.finish_quota(user_id, rid, "unknown", db_path=db_path, moment=moment)
@@ -387,13 +397,13 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
         _log_upstream_failure(rid, exc, stage=stage, category="image_data")
         quota_service.finish_quota(user_id, rid, "failed", db_path=db_path,
                                    moment=moment, error_code=50201)
-        raise ImageUpstreamFailed("上游返回的图片数据无法使用")
+        raise ImageUpstreamFailed("上游返回的图片数据无法使用", reason="image_data")
     except image_storage.StorageError as exc:
         # 已拿到响应但图片不可用：按计划书属于明确失败，不落盘
         _log_image_data_failure(rid, "fetch_image", exc.reason)
         quota_service.finish_quota(user_id, rid, "failed", db_path=db_path,
                                    moment=moment, error_code=50201)
-        raise ImageUpstreamFailed("上游返回的图片无法下载或格式不受支持")
+        raise ImageUpstreamFailed("上游返回的图片无法下载或格式不受支持", reason="image_data")
 
     try:
         stored = image_storage.store_image(raw, moment=moment)
@@ -408,7 +418,7 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
         _log_image_data_failure(rid, "store_image", exc.reason)
         quota_service.finish_quota(user_id, rid, "failed", db_path=db_path,
                                    moment=moment, error_code=50201)
-        raise ImageUpstreamFailed("上游返回的图片格式或尺寸不符合要求")
+        raise ImageUpstreamFailed("上游返回的图片格式或尺寸不符合要求", reason="image_data")
 
     now_text = time_utils.format_datetime(time_utils.now_cn(moment))
     try:

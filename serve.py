@@ -16,6 +16,13 @@ def main():
     port=int(os.environ["PORT"])
     internal=18001 if port!=18001 else 18002
     os.environ.update(HL_STATE=str(root),COOKIE_SECURE="true",HERITAGE_DATA_SOURCE="sqlite")
+    # Competition provider, feature and output limits cannot be raised by the web client.
+    os.environ.update(AI_QUOTA_CHAT_PER_DAY="3", AI_QUOTA_IMAGE_PER_DAY="1",
+                      AI_MAX_OUTPUT_TOKENS="512", DEEPSEEK_THINKING_MODE="disabled",
+                      DEEPSEEK_MODEL="deepseek-flash", DEEPSEEK_BASE_URL="https://api.deepseek.com",
+                      ARK_IMAGE_MODEL="doubao-seedream-5-0-flash-260915",
+                      ARK_BASE_URL="https://ark.cn-beijing.volces.com/api/v3",
+                      ARK_IMAGE_RESPONSE_FORMAT="b64_json", ARK_PAPERCUT_VISION_MODEL="")
     if os.getenv("HL_ENABLE_REAL_AI")!="yes":
         for k in ("DEEPSEEK_API_KEY","ARK_API_KEY"):os.environ.pop(k,None)
     base=[sys.executable,"-B"]

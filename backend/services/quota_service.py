@@ -20,6 +20,7 @@ import sqlite3
 
 from backend import config
 from backend.db import database
+from backend.services import contest
 from backend.utils import error_codes, time_utils
 
 FEATURE_CHAT = "chat"      # AI 问答
@@ -241,6 +242,10 @@ def get_quota_snapshot(user_id: int, db_path=None, moment=None) -> dict:
     # 数据库异常不吞掉：让上层返回 50001，而不是伪装成“额度为 0/为满”
     with database.get_connection(db_path) as conn:
         used = _used_map(conn, user_id, quota_date)
+        activity = contest.snapshot(conn, user_id)
+        reset_at = activity["ends_at"]
+        for feature in (FEATURE_CHAT, FEATURE_IMAGE):
+            used[feature] = _limit_for(feature) - activity[feature]
 
     return {
         FEATURE_CHAT: _build_item(FEATURE_CHAT, used[FEATURE_CHAT]),
@@ -276,6 +281,7 @@ def _reserve_with_connection(conn, user_id: int, feature_type: str, request_id: 
     if used >= limit:
         raise QuotaExhausted(feature_type, used, limit)
 
+    contest.reserve(conn, user_id, feature_type, request_id)
     # 3) 插入 pending（先占额度，再允许调用上游）
     try:
         cursor = conn.execute(_INSERT_PENDING, (
@@ -418,6 +424,7 @@ def _finish_with_connection(conn, user_id: int, request_id: str, status: str,
         # 条件更新失败：说明另一个线程刚改过状态
         raise QuotaStateError("请求状态已被其他操作修改，请重新查询")
 
+    contest.record(conn, feature, request_id, status)
     return {
         "changed": True,
         "idempotent": False,

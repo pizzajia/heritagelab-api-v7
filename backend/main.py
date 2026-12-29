@@ -88,6 +88,8 @@ async def lifespan(app: FastAPI):
     """
     try:
         init_db()
+        from backend.services import contest
+        contest.install()
         print("[数据库] 初始化完成：" + str(config.DB_PATH))
     except Exception as exc:
         # 数据库有问题时给出明确提示，而不是让网站“看似启动成功但功能全坏”。

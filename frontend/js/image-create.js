@@ -788,9 +788,20 @@
   function handleFailure(resp, body) {
     var code = resp && resp.data ? resp.data.code : null;
     var details = resp && resp.data && resp.data.data;
-    if (code === 50201 && details && details.reason === "account_overdue") {
-      showError("[data-preview-error]",
-        "图片生成失败，生图服务账号欠费。请联系站点管理员处理，本次未扣站内额度。");
+    if (code === 50201) {
+      var notices = {
+        account_overdue: "生图服务账号欠费，请联系管理员。",
+        auth: "生图服务鉴权失败，请联系管理员。",
+        permission_or_access: "生图服务访问受限，请联系管理员。",
+        quota_or_rate_limit: "生图服务已限流或额度不足，请稍后再试。",
+        model_or_endpoint: "生图模型或接入点不可用，请联系管理员。",
+        request_parameter: "生图参数未通过校验，请联系管理员。",
+        image_data: "图片读取失败，可能已产生费用，请勿重复生成。"
+      };
+      var reason = details && details.reason;
+      var notice = Object.prototype.hasOwnProperty.call(notices, reason)
+        ? notices[reason] : "生成失败，请联系管理员核实后再试。";
+      showError("[data-preview-error]", notice + (body.request_id ? " 请求编号：" + body.request_id : ""));
       return;
     }
     var message = CODE_MESSAGES[code];
@@ -805,7 +816,7 @@
       return;
     }
     // 明确失败且额度已释放时，允许用新编号重试；unknown 不允许自动重提
-    if (code === 50201 || code === 42901 || (resp && resp.status >= 500 && code !== 50402)) {
+    if (code === 42901 || (resp && resp.status >= 500 && code !== 50402)) {
       var errorBox = $("[data-preview-error]");
       if (errorBox) {
         var retry = node("button", "link-btn", "重新尝试（会生成新的请求编号）");
