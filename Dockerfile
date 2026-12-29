@@ -3,6 +3,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt && useradd -u 10001 -m runner
+COPY prototype prototype
+RUN python -c "import prototype.papercut.render"
+ENV CORS_ALLOW_ORIGINS=https://app-gso836vbggsh-vitesandbox-bj-3.miaoda.cn
 COPY backend backend
 COPY frontend frontend
 COPY data data
