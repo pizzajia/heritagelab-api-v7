@@ -1,0 +1,567 @@
+/* ============================================================
+   全站悬浮「非遗小向导」样式（G2）
+   - 仅作用于 .guide-root 内部，不修改首页与既有页面布局
+   - 复用 tokens.css 的宣纸、朱砂、墨色、浅金与动效变量
+   - 桌面端右侧悬浮面板，移动端底部弹出面板
+   ============================================================ */
+
+.guide-root {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+}
+
+/* ---------- 收起状态：右下角悬浮按钮 ---------- */
+.guide-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 180;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-brand-dark);
+  box-shadow: var(--shadow-modal);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--motion-ease),
+              background var(--motion-fast) var(--motion-ease),
+              transform var(--motion-fast) var(--motion-ease);
+}
+
+.guide-fab:hover {
+  border-color: var(--color-brand);
+  background: var(--color-surface);
+  transform: translateY(-1px);
+}
+
+.guide-fab:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), var(--shadow-modal);
+}
+
+.guide-fab-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.guide-lantern-body { fill: var(--color-brand); }
+.guide-lantern-cap,
+.guide-lantern-string,
+.guide-lantern-tassel {
+  fill: none;
+  stroke: var(--color-gold-dark);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.guide-lantern-cut { fill: var(--color-paper); }
+.guide-lantern-glow { fill: var(--color-gold); opacity: 0.55; }
+
+/* ---------- 展开状态：面板 ---------- */
+.guide-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 181;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(680px, calc(100vh - 48px));
+  max-height: min(680px, calc(100dvh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-modal);
+  animation: guide-fade-in var(--motion-base) var(--motion-ease);
+}
+
+.guide-panel:focus {
+  outline: none;
+}
+
+.guide-panel .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes guide-fade-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 面板头部 */
+.guide-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+}
+
+.guide-seal {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: 1;
+}
+
+.guide-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  color: var(--color-brand-dark);
+}
+
+.guide-icon-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-soft);
+  font-family: inherit;
+  font-size: var(--text-xl);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guide-icon-btn:hover {
+  border-color: var(--color-border);
+  background: var(--color-surface-soft);
+  color: var(--color-brand-dark);
+}
+
+.guide-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* 内容区 */
+.guide-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.guide-menu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+}
+
+.guide-welcome {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: 1.8;
+  color: var(--color-brand-dark);
+}
+
+.guide-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.guide-shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2) 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--motion-ease),
+              background var(--motion-fast) var(--motion-ease);
+}
+
+.guide-shortcut:hover {
+  border-color: var(--color-brand);
+  background: var(--color-surface-soft);
+  color: var(--color-brand-dark);
+}
+
+.guide-shortcut:focus-visible {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: var(--shadow-focus);
+}
+
+.guide-shortcut svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--color-brand);
+}
+
+.guide-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-log {
+  flex: 1 1 auto;
+  min-height: 140px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-4);
+}
+
+/* 消息展示：复用 chat-core.js 生成的 .msg 结构 */
+.guide-panel .msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.guide-panel .msg:last-child {
+  margin-bottom: 0;
+}
+
+.guide-panel .msg-role {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  color: var(--color-muted);
+}
+
+.guide-panel .msg-body {
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.guide-panel .msg-user .msg-body {
+  align-self: flex-end;
+  max-width: 88%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+
+.guide-panel .msg-assistant .msg-body {
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-gold);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.guide-panel .msg-notice .msg-body {
+  border-left-color: var(--color-brand);
+  background: var(--color-danger-bg);
+  color: var(--color-brand-dark);
+}
+
+.guide-panel .msg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.guide-panel .tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.guide-panel .tag-heritage { background: var(--badge-success-bg); color: var(--badge-success-fg); }
+.guide-panel .tag-model { background: var(--badge-info-bg); color: var(--badge-info-fg); }
+.guide-panel .tag-uncertain { background: var(--badge-warn-bg); color: var(--badge-warn-fg); }
+
+.guide-panel .msg-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-panel .msg-sources a {
+  color: var(--color-brand-dark);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guide-panel .msg-sources a:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.guide-panel .msg-pending {
+  color: var(--color-muted);
+}
+
+.guide-panel .msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 2px;
+}
+
+/* 按钮 */
+.guide-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-paper);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.guide-action:hover {
+  border-color: var(--color-brand-dark);
+  background: var(--color-brand-dark);
+  color: var(--color-paper);
+}
+
+.guide-action--ghost {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-brand-dark);
+}
+
+.guide-action--ghost:hover {
+  border-color: var(--color-brand);
+  background: var(--color-surface-soft);
+  color: var(--color-brand-dark);
+}
+
+.guide-action:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* 底部输入区 */
+.guide-foot {
+  flex: none;
+  padding: var(--space-3) var(--space-4);
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+}
+
+.guide-error {
+  margin: 0 0 var(--space-2);
+  padding: 6px 8px;
+  border-left: 3px solid var(--color-brand);
+  background: var(--color-danger-bg);
+  color: var(--color-brand-dark);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.guide-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.guide-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  max-height: 96px;
+  padding: var(--space-2) 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  resize: none;
+}
+
+.guide-input:focus-visible {
+  outline: none;
+  border-color: var(--color-gold-dark);
+  box-shadow: var(--shadow-focus);
+}
+
+.guide-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.guide-send {
+  margin-left: auto;
+}
+
+.guide-send:disabled {
+  border-color: var(--color-border);
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled);
+  cursor: default;
+}
+
+.guide-back {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+}
+
+.guide-back:hover {
+  border-color: var(--color-brand);
+  background: var(--color-surface-soft);
+  color: var(--color-brand-dark);
+}
+
+/* ---------- 移动端：底部弹出面板 ---------- */
+@media (max-width: 640px) {
+  .guide-fab {
+    right: 16px;
+    /* 移动端上移，避开页面底部的主要操作按钮（如上传提交等） */
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    padding: 5px 12px 5px 7px;
+  }
+
+  /* 问答页移动端底部是整行输入操作按钮，向导按钮再上移，避免遮挡发送/新建对话 */
+  body[data-require-login="chat"] .guide-fab {
+    bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+
+  .guide-panel {
+    left: 0;
+    right: 0;
+    bottom: var(--guide-keyboard-offset, 0px);
+    width: 100%;
+    max-width: 100%;
+    max-height: min(86vh, 720px);
+    max-height: min(86dvh, 720px);
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: guide-sheet-in var(--motion-base) var(--motion-ease);
+  }
+
+  .guide-head {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .guide-menu,
+  .guide-log {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .guide-foot {
+    padding: var(--space-3) var(--space-4);
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+
+  .guide-action {
+    min-height: 44px;
+  }
+}
+
+@keyframes guide-sheet-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* F3：≤1180px 使用紧凑图标按钮，避免遮挡表单、卡片操作与分页；创作页顶部方案由 image.css 覆盖 */
+@media (max-width: 1180px) {
+  .guide-fab {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: 44px;
+    min-height: 44px;
+    height: 44px;
+    gap: 0;
+    padding: 0;
+    justify-content: center;
+  }
+  .guide-fab-icon { width: 30px; height: 30px; }
+  .guide-fab-text { display: none; }
+  body[data-require-login="chat"] .guide-fab {
+    bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-fab,
+  .guide-panel {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .guide-root {
+    display: none !important;
+  }
+}

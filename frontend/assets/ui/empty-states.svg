@@ -1,0 +1,37 @@
+<!-- F-05 / O-02：业务语义空态插画设计源（6 张，<5KB，纯描边 SVG）。
+     运行时由 js/illustrations.js 同步注入页内 sprite（同一组 symbol），
+     避免跨文件 <use href="empty-states.svg#id"> 的 CORS / 缓存差异。
+     着色：stroke="currentColor"，由 .hs-state-illustration 使用 --hs-muted、
+     .hs-inline-empty__art 使用 --hs-border-strong；不使用深色底。
+     名称 → 业务：list=清单/投稿 · artwork=作品 · user=用户
+                  record=日志/备份/审核 · search=搜索无结果 · network=网络错误 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <symbol id="illus-list" viewBox="0 0 64 64">
+    <path d="M8 20h48v28a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V20z"/><path d="M6 14h52v6H6z"/>
+    <path d="M20 32h24"/><path d="M20 40h18"/><path d="M20 48h12"/>
+  </symbol>
+  <symbol id="illus-artwork" viewBox="0 0 64 64">
+    <path d="M10 8h44v48H10z"/><path d="M14 12h36v40H14z"/>
+    <path d="M14 42l11-13 8 9 6-7 11 11"/><path d="M42 20a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+    <path d="M46 46h6v6h-6z"/>
+  </symbol>
+  <symbol id="illus-user" viewBox="0 0 64 64">
+    <path d="M32 30a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M14 54c0-9 8-15 18-15s18 6 18 15"/>
+    <path d="M8 54h48"/><path d="M46 14h10"/><path d="M46 22h7"/>
+  </symbol>
+  <symbol id="illus-record" viewBox="0 0 64 64">
+    <path d="M14 6h26l10 10v42H14z"/><path d="M40 6v10h10"/>
+    <path d="M22 26h14"/><path d="M22 34h20"/><path d="M22 42h12"/><path d="M46 42a8 8 0 1 0-8 8"/>
+  </symbol>
+  <symbol id="illus-search" viewBox="0 0 64 64">
+    <path d="M28 44a16 16 0 1 0 0-32 16 16 0 0 0 0 32z"/><path d="M40 40l14 14"/>
+    <path d="M22 24a6 6 0 0 1 11 3c0 4-5 4-5 8"/><path d="M28 39h.01"/>
+  </symbol>
+  <symbol id="illus-network" viewBox="0 0 64 64">
+    <path d="M18 36a9 9 0 0 1 1-18 13 13 0 0 1 25 4 8 8 0 0 1 2 14H22"/>
+    <path d="M12 48h12"/><path d="M40 48h12"/><path d="M28 42l8 12"/><path d="M36 42l-8 12"/>
+  </symbol>
+</defs>
+</svg>

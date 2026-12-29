@@ -1,0 +1,181 @@
+/* S15 后台投稿审核页面补充样式（复用 admin.css 的布局与色彩变量） */
+.sub-status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.sub-status-tab {
+  border: 1px solid var(--border);
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  color: var(--legacy-3a332a);
+}
+.sub-status-tab.is-active {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-white);
+}
+/* 显示/隐藏统一由 admin.css 的 sm=768 唯一断点控制；此处只负责卡片列表布局，避免覆盖移动端 display:flex */
+.sub-card-list {
+  gap: 12px;
+  flex-direction: column;
+}
+.sub-admin-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  background: var(--color-white);
+}
+.sub-admin-card h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  word-break: break-word;
+}
+.sub-admin-card p {
+  margin: 4px 0;
+  font-size: var(--text-sm);
+  color: var(--legacy-5b5347);
+  word-break: break-word;
+}
+.sub-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+.sub-detail-card {
+  background: var(--color-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.sub-detail-card h2 {
+  margin: 0 0 12px;
+  font-size: var(--text-lg);
+}
+.sub-kv {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px 12px;
+  font-size: var(--text-sm);
+}
+.sub-kv dt {
+  color: var(--legacy-7d7362);
+}
+.sub-kv dd {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.sub-source-card {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 8px;
+  background: var(--legacy-fcf8ee);
+  font-size: var(--text-sm);
+}
+.sub-source-card p {
+  margin: 4px 0;
+  word-break: break-word;
+}
+.sub-review-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  background: var(--legacy-fcf8ee);
+  margin-bottom: 12px;
+}
+.sub-review-box h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+}
+.sub-review-box p {
+  margin: 4px 0;
+  font-size: var(--text-sm);
+  word-break: break-word;
+}
+.sub-evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+.sub-evidence-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  background: var(--color-white);
+  word-break: break-word;
+}
+.sub-evidence-item input {
+  margin-top: 4px;
+}
+.sub-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sub-hint {
+  font-size: var(--text-xs);
+  color: var(--legacy-7d7362);
+}
+.sub-required {
+  color: var(--color-brand);
+}
+.sub-audit-link {
+  font-size: var(--text-sm);
+}
+.sub-publish-result {
+  border: 1px solid var(--legacy-cddfd0);
+  background: var(--legacy-eef7ef);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  font-size: var(--text-sm);
+  margin-top: 8px;
+}
+.sub-publish-result.is-error {
+  border-color: var(--legacy-e6c1bb);
+  background: var(--legacy-fbe9e6);
+  color: var(--color-brand-dark);
+}
+@media (max-width: 1024px) {
+.sub-detail-grid {
+  grid-template-columns: 1fr;
+}
+}
+/* 769–819px：保留桌面表格断点，仅在该窄桌面区间压缩单元格，避免操作按钮被表格容器裁切 */
+@media (min-width: 769px) and (max-width: 819px) {
+#adminShell[data-page="submissions"] .data-table {
+  min-width: 0;
+}
+#adminShell[data-page="submissions"] .data-table th,
+#adminShell[data-page="submissions"] .data-table td {
+  padding: 0.55rem 0.4rem;
+  font-size: var(--text-xs);
+}
+}
+/* I-03：表格 ↔ 移动卡片切换规则已收拢到 admin.css 的 sm=768 唯一断点块。 */
+@media (max-width: 768px) {
+.sub-kv {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.sub-kv dt {
+  margin-top: 8px;
+}
+.sub-detail-card {
+  padding: 16px;
+}
+}

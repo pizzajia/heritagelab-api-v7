@@ -1,0 +1,502 @@
+/* ============================================================
+   上传作品页（S12.1）
+   延续全站中式视觉：宣纸底、朱砂主色、墨色文字、古金点缀
+   ============================================================ */
+
+.upload-container {
+  max-width: 1040px;
+}
+
+.upload-app[hidden] {
+  display: none;
+}
+
+.upload-head {
+  margin-bottom: 1.25rem;
+}
+
+.upload-kicker {
+  margin: 0 0 0.25rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
+  color: var(--legacy-8a7b5f);
+}
+
+.upload-head h1 {
+  margin: 0 0 0.45rem;
+  font-size: var(--text-xl);
+  letter-spacing: 0.04em;
+}
+
+.upload-lead {
+  margin: 0;
+  max-width: 46rem;
+  color: var(--legacy-5b5344);
+  font-size: var(--text-sm);
+  line-height: 1.85;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.upload-card {
+  background: var(--color-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+.upload-card-title {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-base);
+  color: var(--mo);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.upload-card-title::before {
+  content: "";
+  width: 0.35rem;
+  height: 0.95rem;
+  background: var(--zhusha);
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+
+/* ---------- 拖拽 / 选择区域 ---------- */
+
+.upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 220px;
+  padding: 1.4rem 1rem;
+  border: 1.5px dashed var(--legacy-cbb98f);
+  border-radius: var(--radius-sm);
+  background:
+    radial-gradient(circle at 18% 20%, rgba(201, 169, 106, 0.12), transparent 46%),
+    var(--legacy-fbf7ec);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.upload-dropzone:hover {
+  border-color: var(--zhusha);
+}
+
+.upload-dropzone:focus-visible {
+  outline: 2px solid var(--zhusha);
+  outline-offset: 3px;
+}
+
+.upload-dropzone.is-dragover {
+  border-color: var(--zhusha);
+  background-color: var(--legacy-fbf0e4);
+  box-shadow: inset 0 0 0 2px rgba(176, 58, 46, 0.12);
+}
+
+.upload-dropzone.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.upload-drop-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--mo);
+  font-weight: 600;
+}
+
+.upload-drop-sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--legacy-7a6f5c);
+}
+
+.upload-drop-btn {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.4rem 1.15rem;
+  border: 1px solid var(--zhusha);
+  border-radius: var(--radius-sm);
+  color: var(--zhusha);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.upload-copyright {
+  margin: 0.75rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--legacy-8a7b5f);
+  line-height: 1.7;
+}
+
+/* ---------- 预览区域 ---------- */
+
+.upload-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 1rem;
+  border: 1px solid var(--legacy-efe6d2);
+  border-radius: var(--radius-sm);
+  background: var(--legacy-faf6ec);
+  text-align: center;
+}
+
+.upload-empty[hidden] {
+  display: none;
+}
+
+.upload-empty-title {
+  margin: 0 0 0.3rem;
+  color: var(--legacy-6b6252);
+  font-size: var(--text-sm);
+}
+
+.upload-empty-sub {
+  margin: 0;
+  color: var(--legacy-93856c);
+  font-size: var(--text-xs);
+}
+
+.upload-preview[hidden] {
+  display: none;
+}
+
+.upload-preview-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 190px;
+  padding: 0.35rem;
+  border: 1px solid var(--legacy-efe6d2);
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(45deg, var(--legacy-f3ecdc) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--legacy-f3ecdc) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--legacy-f3ecdc) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--legacy-f3ecdc) 75%),
+    var(--legacy-faf6ec);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.upload-preview-frame img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.upload-meta {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  border: 1px solid var(--legacy-efe6d2);
+  border-radius: var(--radius-sm);
+  background: var(--legacy-fdfbf4);
+}
+
+.upload-meta-row {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.35rem 0.7rem;
+  font-size: var(--text-sm);
+  border-bottom: 1px solid var(--legacy-f0e8d6);
+}
+
+.upload-meta-row:last-child {
+  border-bottom: none;
+}
+
+.upload-meta-row dt {
+  flex: none;
+  width: 4.5rem;
+  color: var(--legacy-8a7b5f);
+}
+
+.upload-meta-row dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--mo);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 操作按钮 ---------- */
+
+.upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.upload-actions .btn {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.upload-actions .btn[hidden] {
+  display: none;
+}
+
+.upload-actions .btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- 状态提示 ---------- */
+
+.upload-status {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid var(--liujin);
+  border-radius: var(--radius-sm);
+  background: var(--legacy-faf5e9);
+  color: var(--legacy-5b5344);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.upload-status[hidden] {
+  display: none;
+}
+
+.upload-status.is-error {
+  border-left-color: var(--zhusha);
+  background: var(--legacy-fbf0ec);
+  color: var(--color-brand-dark);
+}
+
+.upload-status.is-success {
+  border-left-color: var(--legacy-4f7a5a);
+  background: var(--legacy-f1f6ef);
+  color: var(--legacy-3c5f45);
+}
+
+/* ---------- 上传结果 ---------- */
+
+.upload-result-card[hidden],
+.upload-result-note[hidden] {
+  display: none;
+}
+
+.upload-result-card {
+  border-left: 3px solid var(--zhusha);
+}
+
+.upload-result-body {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.upload-result-frame {
+  border: 1px solid var(--legacy-efe6d2);
+  border-radius: var(--radius-sm);
+  background: var(--legacy-faf6ec);
+  padding: 0.35rem;
+}
+
+.upload-result-frame img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.upload-result-note {
+  margin: 0 0 0.4rem;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--legacy-4a4336);
+}
+
+.upload-result-note strong {
+  color: var(--zhusha-dark);
+}
+
+/* ---------- 发布为公开作品（S12.2） ---------- */
+
+.upload-publish[hidden],
+.upload-published-card[hidden],
+.upload-publish-error[hidden],
+.upload-publish-recovery[hidden] {
+  display: none;
+}
+
+.upload-app[data-upload-state="published"] .upload-grid,
+.upload-app[data-upload-state="published"] .upload-result-card {
+  display: none;
+}
+
+.upload-publish {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--legacy-e2d5b8);
+}
+
+.upload-publish-title {
+  margin: 0 0 0.45rem;
+  font-size: var(--text-sm);
+  color: var(--mo);
+}
+
+.upload-publish-notice {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-left: 3px solid var(--zhusha);
+  border-radius: var(--radius-sm);
+  background: var(--legacy-fbf0ec);
+  color: var(--legacy-7a342a);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+}
+
+.upload-publish-notice strong {
+  color: var(--zhusha-dark);
+}
+
+.upload-field {
+  display: block;
+  margin-bottom: 0.7rem;
+}
+
+.upload-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  color: var(--legacy-5b5344);
+  font-size: var(--text-sm);
+}
+
+.upload-field-count {
+  font-style: normal;
+  color: var(--legacy-93856c);
+  font-size: var(--text-xs);
+}
+
+.upload-input-text,
+.upload-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--legacy-d9cbae);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--mo);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.upload-textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.upload-input-text:focus,
+.upload-textarea:focus {
+  outline: 2px solid rgba(176, 58, 46, 0.35);
+  outline-offset: 1px;
+  border-color: var(--zhusha);
+}
+
+.upload-input-text[disabled],
+.upload-textarea[disabled] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.upload-publish-error {
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--zhusha);
+  border-radius: var(--radius-sm);
+  background: var(--legacy-fbf0ec);
+  color: var(--color-brand-dark);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.upload-publish-tip {
+  margin: 0.55rem 0 0;
+  color: var(--legacy-8a7b5f);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+}
+
+.upload-published-card {
+  border-left: 3px solid var(--legacy-4f7a5a);
+}
+
+.upload-published-message {
+  margin: 0 0 0.6rem;
+  color: var(--legacy-3c5f45);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.upload-published-meta {
+  margin-top: 0;
+  margin-bottom: 0.7rem;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1024px) {
+  .upload-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .upload-head h1 {
+    font-size: var(--text-lg);
+  }
+
+  .upload-card {
+    padding: 0.95rem 0.9rem;
+  }
+
+  .upload-dropzone {
+    min-height: 180px;
+    padding: 1.1rem 0.75rem;
+  }
+
+  .upload-result-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .upload-actions .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
+  .upload-meta-row dt {
+    width: 4rem;
+  }
+}

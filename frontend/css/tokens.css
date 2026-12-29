@@ -1,0 +1,442 @@
+/* ============================================================
+   唯一设计 Token 源（G-01 / F-04 / G-08 / H-02 / H-04 / I-01 / I-04）
+   加载顺序约定：tokens.css 必须是所有页面 <head> 中第一个样式表，
+   其后依次为 heritage-states.css → 页面/组件样式（style.css / admin.css / …）。
+   CSS @media 不支持 var()，断点以注释形式作为唯一约定：
+     xs 480 · sm 768 · md 1024 · lg 1280（与 js/routes.js BREAKPOINTS 一致）
+   新增样式一律引用本文件的 Token，禁止裸 hex / 非 4 倍数间距 / 新字号档。
+   G-05 层叠与命名空间约定：
+     1) 只允许 tokens.css 定义 :root 变量与全局元素基线；
+     2) 组件一律带前缀：.hs-*（状态/骨架/Toast）、.admin-*、
+        .shop-* 与 .shop-card、.pc-card、.submit-*、.sub-*、.works-*、.chat-*；
+        （注意：注释正文里禁止连续出现星号加斜杠，会提前闭合注释并吃掉后面的 :root）
+     3) 禁止复用无命名空间的通用类名（.card / .title / .row / .btn 除外，
+        且这些基类只能在 style.css / admin.css 中定义一次）；
+     4) 覆盖既有组件时提升选择器特异性，禁止用 !important 补丁。
+   ============================================================ */
+
+:root {
+  /* ---- 1. 品牌与中性色（四层语义：brand / neutral / state / category） ---- */
+  --lotus-mist: #f5f0ef;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-brand: #982e2c;          /* 朱砂 */
+  --color-brand-dark: #792023;
+  --color-paper: #faf8f6;          /* 宣纸 */
+  --color-surface: #fffdfc;
+  --color-surface-soft: #f2ebe9;
+  --color-ink: #30272c;            /* 墨色 */
+  --color-ink-soft: #594c4c;
+  --color-muted: #706161;
+  --color-gold: #c9a96a;           /* 鎏金 */
+  --color-gold-dark: #765c2d;
+  --color-pine: #123c38;           /* 松绿 / 后台侧栏 */
+  --color-pine-deep: #0c2d2a;
+  --color-border: #ded3d1;
+  --color-border-soft: #ede5e4;
+  --color-border-strong: #c2aeaa;
+  --color-scrim: rgba(20, 18, 15, 0.62);
+  --color-disabled: #9a958a;
+  --color-disabled-bg: #eeeae0;
+
+  /* ---- 2. 状态语义色（Badge / Toast / 状态面板统一取值） ---- */
+  --color-success: #35634f;
+  --color-success-bg: #edf4ee;
+  --color-warning: #765c2d;
+  --color-warning-bg: #f7eeda;
+  --color-danger: #982f25;
+  --color-danger-bg: #fbece8;
+  --color-info: #2f6b5f;
+  --color-info-bg: #e8f1ef;
+  --badge-success-bg: #e6f1ee;
+  --badge-success-fg: #1f5b4d;
+  --badge-warn-bg: #f8eed9;
+  --badge-warn-fg: #765c2d;
+  --badge-danger-bg: #fbece8;
+  --badge-danger-fg: #982f25;
+  --badge-info-bg: #e9f0f4;
+  --badge-info-fg: #2f5b73;
+  --badge-neutral-bg: #efe9dc;
+  --badge-neutral-fg: #5d5443;
+  --badge-border: rgba(20, 18, 15, 0.08);
+
+  /* ---- 3. 非遗分类主色（F-04：JS 只输出变量名，色值只在此定义） ---- */
+  --cat-craft: #326258;            /* 传统技艺 */
+  --cat-art: #9c4a2f;              /* 传统美术 */
+  --cat-drama: #674879;            /* 传统戏剧 */
+  --cat-folk: #87571c;             /* 民俗 */
+  --cat-music: #3c6e8f;            /* 传统音乐 */
+  --cat-dance: #6a5a86;            /* 传统舞蹈 */
+  --cat-medicine: #4f7a4a;         /* 传统医药 */
+
+  /* ---- 4. 4px 间距栅格（H-02） ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---- 5. 同心圆角层级（H-04：外层 = 内层 + padding） ---- */
+  --radius-sm: 6px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-pill: 999px;
+
+  /* ---- 6. 字号 4+1 档（G-08） ---- */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --line-height-base: 1.7;
+
+  /* ---- 7. 字体栈（I-04） ---- */
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
+  --font-display: "STKaiti", "KaiTi", "Noto Serif SC", "Songti SC", Georgia, serif;
+
+  /* ---- 8. 层级与浮层 ---- */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-modal: 200;
+  --z-progress: 2100;
+  --z-offline: 2000;
+  --z-toast: 2200;
+  --shadow-overlay: 0 1px 2px rgba(20, 38, 35, 0.05), 0 8px 24px rgba(20, 38, 35, 0.04);
+  --shadow-modal: 0 18px 48px rgba(20, 18, 15, 0.24);
+  --shadow-focus: 0 0 0 3px rgba(176, 58, 46, 0.28);
+
+  /* ---- 9. 动效节奏 ---- */
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-slow: 360ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ---- 10. 旧 Token 别名（迁移期兼容，逐文件迁移后删除） ---- */
+  --zhusha: var(--color-brand);
+  --zhusha-dark: var(--color-brand-dark);
+  --mo: var(--color-ink);
+  --xuanzhi: var(--color-paper);
+  --liujin: var(--color-gold);
+  --border: var(--color-border);
+  --ink-900: #14120f;
+  --ink-800: #171411;
+
+  --hs-paper: var(--color-paper);
+  --hs-surface: var(--color-surface);
+  --hs-surface-soft: var(--color-surface-soft);
+  --hs-ink: var(--color-ink);
+  --hs-ink-soft: var(--color-ink-soft);
+  --hs-muted: var(--color-muted);
+  --hs-cinnabar: var(--color-brand);
+  --hs-cinnabar-dark: var(--color-brand-dark);
+  --hs-gold: var(--color-gold);
+  --hs-gold-dark: var(--color-gold-dark);
+  --hs-pine: var(--color-pine);
+  --hs-success: var(--color-success);
+  --hs-success-bg: var(--color-success-bg);
+  --hs-error: var(--color-danger);
+  --hs-error-bg: var(--color-danger-bg);
+  --hs-border: var(--color-border);
+  --hs-border-strong: var(--color-border-strong);
+  --hs-scrim: var(--color-scrim);
+  --hs-fast: var(--motion-fast);
+  --hs-base: var(--motion-base);
+  --hs-slow: var(--motion-slow);
+  --hs-ease: var(--motion-ease);
+  --hs-z-progress: var(--z-progress);
+  --hs-z-offline: var(--z-offline);
+  --hs-z-toast: var(--z-toast);
+
+  --admin-bg: var(--color-paper);
+  --admin-surface: var(--color-surface);
+  --admin-surface-soft: var(--color-surface-soft);
+  --admin-ink: var(--color-ink);
+  --admin-ink-soft: var(--color-ink-soft);
+  --admin-muted: var(--color-muted);
+  --admin-border: var(--color-border);
+  --admin-border-soft: var(--color-border-soft);
+  --admin-side: var(--color-surface-soft);
+  --admin-side-deep: var(--color-border);
+  --admin-side-text: var(--color-ink);
+  --admin-side-muted: var(--color-muted);
+  --admin-teal: var(--color-brand);
+  --admin-teal-dark: var(--color-brand-dark);
+  --admin-gold: var(--color-brand-dark);
+  --admin-gold-soft: var(--color-surface-soft);
+  --admin-zhusha: var(--color-brand);
+  --admin-zhusha-dark: var(--color-brand-dark);
+  --admin-green: #2f6b5f;
+  /* O-05：常规卡片纯平；该 Token 只供离屏浮层使用 */
+  --admin-shadow: var(--shadow-modal);
+  --admin-radius: var(--radius-lg);
+  --admin-radius-sm: var(--radius-md);
+  --admin-font: var(--font-sans);
+}
+
+/* 全局唯一 [hidden] 规则（G-06：其余文件的重复声明可删除） */
+[hidden] { display: none !important; }
+
+/* G-09：标题与引导文本用 balance 避免孤字，数值统一等宽数字 */
+h1, h2, h3, .state-title, .hero-title, .submit-lead, .state-text, .card-title {
+  text-wrap: balance;
+}
+.wallet b, #counter, .row b, .gallery-status, .works-meta,
+.stat-value, .stat-card-value, .cell-id, .cell-time, .cell-num,
+.chat-quota, .image-quota, .pager, .page-size, [data-count], time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 页内 SVG sprite 基类：只提供 <symbol>/<defs>，不参与布局（F-05 / O-04） */
+.ui-icon-sprite,
+.admin-icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---- 11. 迁移期兼容色板（G-02：由各 CSS 中的裸 hex 机械上收，视觉无损；
+       逐文件按语义收敛后可删除。禁止在 tokens.css 之外出现裸 hex。） ---- */
+:root {
+  --legacy-092823bc: #092823bc;
+  --legacy-102c2866: #102c2866;
+  --legacy-102d29: #102d29;
+  --legacy-102e2a: #102e2a;
+  --legacy-122c2a: #122c2a;
+  --legacy-123f3a: #123f3a;
+  --legacy-186455: #186455;
+  --legacy-201b15: #201b15;
+  --legacy-241f18: #241f18;
+  --legacy-27567a: #27567a;
+  --legacy-2f5d3a: #2f5d3a;
+  --legacy-30544a: #30544a;
+  --legacy-317367: #317367;
+  --legacy-3a332a: #3a332a;
+  --legacy-3a352b: #3a352b;
+  --legacy-3c5f45: #3c5f45;
+  --legacy-3c7d6e: #3c7d6e;
+  --legacy-3f3a2f: #3f3a2f;
+  --legacy-3f6b3a: #3f6b3a;
+  --legacy-433c31: #433c31;
+  --legacy-456459: #456459;
+  --legacy-482a1d: #482a1d;
+  --legacy-4a4336: #4a4336;
+  --legacy-4b4438: #4b4438;
+  --legacy-4f7a5a: #4f7a5a;
+  --legacy-532d1a: #532d1a;
+  --legacy-544c3b: #544c3b;
+  --legacy-575248: #575248;
+  --legacy-5a4a7a: #5a4a7a;
+  --legacy-5a5142: #5a5142;
+  --legacy-5a5244: #5a5244;
+  --legacy-5b5344: #5b5344;
+  --legacy-5b5346: #5b5346;
+  --legacy-5b5347: #5b5347;
+  --legacy-5d5342: #5d5342;
+  --legacy-62481a: #62481a;
+  --legacy-666666: #666666;
+  --legacy-69533e: #69533e;
+  --legacy-6a5f4c: #6a5f4c;
+  --legacy-6b4a17: #6b4a17;
+  --legacy-6b4f17: #6b4f17;
+  --legacy-6b5c3e: #6b5c3e;
+  --legacy-6b604c: #6b604c;
+  --legacy-6b6252: #6b6252;
+  --legacy-6f251d: #6f251d;
+  --legacy-704324: #704324;
+  --legacy-705c49: #705c49;
+  --legacy-732d1b: #732d1b;
+  --legacy-74531d: #74531d;
+  --legacy-76241c: #76241c;
+  --legacy-78391e: #78391e;
+  --legacy-7a2a21: #7a2a21;
+  --legacy-7a342a: #7a342a;
+  --legacy-7a5319: #7a5319;
+  --legacy-7a5b14: #7a5b14;
+  --legacy-7a5b1e: #7a5b1e;
+  --legacy-7a6f5c: #7a6f5c;
+  --legacy-7b3f24: #7b3f24;
+  --legacy-7b6a4c: #7b6a4c;
+  --legacy-7c6f57: #7c6f57;
+  --legacy-7d251d: #7d251d;
+  --legacy-7d6533: #7d6533;
+  --legacy-7d7362: #7d7362;
+  --legacy-80380720: #80380720;
+  --legacy-813a22: #813a22;
+  --legacy-86491f: #86491f;
+  --legacy-8a5a00: #8a5a00;
+  --legacy-8a5a2b: #8a5a2b;
+  --legacy-8a641f: #8a641f;
+  --legacy-8a713f: #8a713f;
+  --legacy-8a7b5f: #8a7b5f;
+  --legacy-8b7d66: #8b7d66;
+  --legacy-8d7f66: #8d7f66;
+  --legacy-8f958c: #8f958c;
+  --legacy-914428: #914428;
+  --legacy-922c21: #922c21;
+  --legacy-93856c: #93856c;
+  --legacy-955627: #955627;
+  --legacy-95653b: #95653b;
+  --legacy-985128: #985128;
+  --legacy-9a8b6d: #9a8b6d;
+  --legacy-9a8d76: #9a8d76;
+  --legacy-9a9589: #9a9589;
+  --legacy-9b8f79: #9b8f79;
+  --legacy-9c8f79: #9c8f79;
+  --legacy-a03820: #a03820;
+  --legacy-a3321c: #a3321c;
+  --legacy-a73d28: #a73d28;
+  --legacy-a93428: #a93428;
+  --legacy-a99a7f: #a99a7f;
+  --legacy-ab3323: #ab3323;
+  --legacy-ae3521: #ae3521;
+  --legacy-b24b2e: #b24b2e;
+  --legacy-b6ad9c: #b6ad9c;
+  --legacy-b83520: #b83520;
+  --legacy-b98b7f: #b98b7f;
+  --legacy-b9a274: #b9a274;
+  --legacy-b9d7cf: #b9d7cf;
+  --legacy-bb3e22: #bb3e22;
+  --legacy-bfd7d1: #bfd7d1;
+  --legacy-c2ab7d: #c2ab7d;
+  --legacy-c3b69e: #c3b69e;
+  --legacy-c4d9d3: #c4d9d3;
+  --legacy-c56337: #c56337;
+  --legacy-cbb98f: #cbb98f;
+  --legacy-cbbfa7: #cbbfa7;
+  --legacy-cdb98f: #cdb98f;
+  --legacy-cddfd0: #cddfd0;
+  --legacy-cfc3ab: #cfc3ab;
+  --legacy-cfe0d2: #cfe0d2;
+  --legacy-d2af76: #d2af76;
+  --legacy-d64e33: #d64e33;
+  --legacy-d7b279: #d7b279;
+  --legacy-d8c6ac: #d8c6ac;
+  --legacy-d8c9af: #d8c9af;
+  --legacy-d8cbb2: #d8cbb2;
+  --legacy-d8d0c0: #d8d0c0;
+  --legacy-d8e3d8: #d8e3d8;
+  --legacy-d95736: #d95736;
+  --legacy-d9a351: #d9a351;
+  --legacy-d9c08a: #d9c08a;
+  --legacy-d9cbae: #d9cbae;
+  --legacy-d9cdb4: #d9cdb4;
+  --legacy-dbccba: #dbccba;
+  --legacy-dc7942: #dc7942;
+  --legacy-df861c: #df861c;
+  --legacy-e0d6c2: #e0d6c2;
+  --legacy-e2b9b1: #e2b9b1;
+  --legacy-e2d5b8: #e2d5b8;
+  --legacy-e3c3bd: #e3c3bd;
+  --legacy-e3d2ad: #e3d2ad;
+  --legacy-e3d3bd: #e3d3bd;
+  --legacy-e3d9c4: #e3d9c4;
+  --legacy-e49a30: #e49a30;
+  --legacy-e4c797: #e4c797;
+  --legacy-e6b470: #e6b470;
+  --legacy-e6c1bb: #e6c1bb;
+  --legacy-e6c9a8: #e6c9a8;
+  --legacy-e6f0ed: #e6f0ed;
+  --legacy-e7c0ba: #e7c0ba;
+  --legacy-e8d6ab: #e8d6ab;
+  --legacy-e9dfcb: #e9dfcb;
+  --legacy-eaf1e6: #eaf1e6;
+  --legacy-eaf4ec: #eaf4ec;
+  --legacy-eee4d1: #eee4d1;
+  --legacy-eee7d9: #eee7d9;
+  --legacy-eeeaf5: #eeeaf5;
+  --legacy-eef4f2: #eef4f2;
+  --legacy-eef7ef: #eef7ef;
+  --legacy-efe6d2: #efe6d2;
+  --legacy-efe8d8: #efe8d8;
+  --legacy-efe9da: #efe9da;
+  --legacy-f0dfb8: #f0dfb8;
+  --legacy-f0e8d6: #f0e8d6;
+  --legacy-f0eadb: #f0eadb;
+  --legacy-f1b95e: #f1b95e;
+  --legacy-f1dfb8: #f1dfb8;
+  --legacy-f1eee7: #f1eee7;
+  --legacy-f1f6ef: #f1f6ef;
+  --legacy-f2c06f: #f2c06f;
+  --legacy-f3ecdc: #f3ecdc;
+  --legacy-f3ece0: #f3ece0;
+  --legacy-f4ecdc: #f4ecdc;
+  --legacy-f4efe2: #f4efe2;
+  --legacy-f6e6d4: #f6e6d4;
+  --legacy-f6eee2: #f6eee2;
+  --legacy-f6f0e2: #f6f0e2;
+  --legacy-f6f1e7: #f6f1e7;
+  --legacy-f7ece2: #f7ece2;
+  --legacy-f7f0e3: #f7f0e3;
+  --legacy-f8efe0: #f8efe0;
+  --legacy-f8f4ea: #f8f4ea;
+  --legacy-f9e0a8: #f9e0a8;
+  --legacy-fae9c6: #fae9c6;
+  --legacy-faf1e6: #faf1e6;
+  --legacy-faf3e3: #faf3e3;
+  --legacy-faf5e9: #faf5e9;
+  --legacy-faf6ec: #faf6ec;
+  --legacy-fbe9e6: #fbe9e6;
+  --legacy-fbeae7: #fbeae7;
+  --legacy-fbeee8: #fbeee8;
+  --legacy-fbeee9: #fbeee9;
+  --legacy-fbf0df: #fbf0df;
+  --legacy-fbf0e4: #fbf0e4;
+  --legacy-fbf0ec: #fbf0ec;
+  --legacy-fbf0ed: #fbf0ed;
+  --legacy-fbf4e4: #fbf4e4;
+  --legacy-fbf5e8: #fbf5e8;
+  --legacy-fbf6e9: #fbf6e9;
+  --legacy-fbf7ec: #fbf7ec;
+  --legacy-fbf8ef: #fbf8ef;
+  --legacy-fcf1e5: #fcf1e5;
+  --legacy-fcf8ee: #fcf8ee;
+  --legacy-fcfaf4: #fcfaf4;
+  --legacy-fdfbf4: #fdfbf4;
+  --legacy-ffce61: #ffce61;
+  --legacy-ffd168: #ffd168;
+  --legacy-ffda87: #ffda87;
+  --legacy-ffe4ad: #ffe4ad;
+  --legacy-ffebc4: #ffebc4;
+  --legacy-ffedcb: #ffedcb;
+  --legacy-fff0c9: #fff0c9;
+  --legacy-fff3d6: #fff3d6;
+  --legacy-fff4d9: #fff4d9;
+  --legacy-fff4dc: #fff4dc;
+  --legacy-fff6dd: #fff6dd;
+  --legacy-fff7d5: #fff7d5;
+  --legacy-fff8ec: #fff8ec;
+  --legacy-fffaf5: #fffaf5;
+  --legacy-fffaf7: #fffaf7;
+  --legacy-fffbeb: #fffbeb;
+  --legacy-fffdf8: #fffdf8;
+  --legacy-fffdf9: #fffdf9;
+  --legacy-fffef9: #fffef9;
+  --legacy-ffffff08: #ffffff08;
+}
+
+/* O-03：全站打印适配（隐藏导航/浮层、展开表格、保证剪纸图案不被裁切） */
+@media print {
+  .navbar, .footer, .skip-link, .admin-sidebar, .sidebar-overlay, .topbar,
+  .hs-toast-host, .hs-offline, .hs-route-progress, .hs-image-frame,
+  dialog, .admin-modal, .auth-gate, .filter-form, .pager, .btn,
+  .mobile-cards, .sub-card-list {
+    display: none !important;
+  }
+  .table-wrap, .desktop-table { overflow: visible !important; }
+  .data-table, .audit-table { min-width: 0 !important; }
+  #papercut-panel img, .papercut-crop-image img {
+    max-height: none !important;
+    break-inside: avoid;
+  }
+  body { background: var(--color-white); }
+  a[href]::after { content: " (" attr(href) ")"; font-size: var(--text-xs); }
+}

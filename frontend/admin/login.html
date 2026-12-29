@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="宣纸、墨色、朱砂与鎏金之间的非遗数字工坊">
+  <meta property="og:title" content="管理员登录 - AI非遗文化创作工坊 · 管理后台">
+  <meta property="og:description" content="宣纸、墨色、朱砂与鎏金之间的非遗数字工坊">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI非遗文化创作工坊">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>管理员登录 - AI非遗文化创作工坊 · 管理后台</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/heritage-states.css?v=3">
+  <link rel="stylesheet" href="/admin/css/admin.css?v=2">
+  <script src="../js/runtime-config.js"></script>
+  <script src="/js/dom-utils.js?v=1" defer></script>
+  <script src="/js/routes.js?v=3" defer></script>
+  <script src="/js/site-meta.js?v=1" defer></script>
+  <script src="/js/icons.js?v=1" defer></script>
+  <script src="/js/illustrations.js?v=1" defer></script>
+  <script src="/js/placeholder.js?v=1" defer></script>
+  <script src="/js/confirm-dialog.js?v=1" defer></script>
+  <script src="/js/heritage-states.js?v=1" defer></script>
+  <script src="/js/http.js?v=1" defer></script>
+  <script src="/admin/js/admin-api.js" defer></script>
+  <script src="/admin/js/admin-auth.js" defer></script>
+  <script src="/admin/js/admin-login.js" defer></script>
+  <link rel="stylesheet" href="/css/exhibition.css?v=4">
+  <link rel="stylesheet" href="/css/guide.css?v=2">
+  <script src="/js/chat-core.js?v=1" defer></script>
+  <script src="/js/guide.js?v=5" defer></script>
+</head>
+<body class="admin-login-body">
+  <a class="skip-link" href="#loginForm">跳到登录表单</a>
+  <main class="login-page">
+    <section class="login-brand" aria-label="管理后台介绍">
+      <div class="login-brand-top">
+        <div class="login-brand-mark">
+          <span class="brand-seal" aria-hidden="true">遗</span>
+          <div class="login-brand-title">
+            <span class="brand-eyebrow">AI非遗文化创作工坊</span>
+            <strong>管理后台</strong>
+          </div>
+        </div>
+        <h1>让非遗内容的<br>管理与审计清晰有序</h1>
+        <p class="login-brand-desc">用于站点数据概览、用户状态管理与操作日志审计。仅限授权管理员登录，所有关键操作均记录审计日志。</p>
+        <ul class="login-feature-list">
+          <li>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h6V4H4v9z"/><path d="M14 20h6v-9h-6v9z"/><path d="M4 20h6v-4H4v4z"/><path d="M14 8h6V4h-6v4z"/></svg>
+            </span>
+            <div><strong>数据概览</strong><span>查看用户、作品、AI 使用与文件存储概况</span></div>
+          </li>
+          <li>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M22 20v-1a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <div><strong>用户管理</strong><span>查询用户、查看用户统计，按规则禁用或恢复账号</span></div>
+          </li>
+          <li>
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/><path d="M8 2h8v4H8z"/><path d="M7 12h8"/><path d="M7 16h6"/></svg>
+            </span>
+            <div><strong>操作日志</strong><span>按时间、管理员与结果检索审计记录，只读可追溯</span></div>
+          </li>
+        </ul>
+      </div>
+      <p class="login-brand-foot">仅管理员可见 · 关键操作全程审计 · 请勿在公共设备保存密码</p>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="login-card-head">
+          <span class="login-card-seal" aria-hidden="true">管</span>
+          <div>
+            <p class="eyebrow">管理后台</p>
+            <h2>管理员登录</h2>
+          </div>
+        </div>
+        <p class="login-sub">使用管理员用户名和密码登录。登录状态仅保存在当前浏览器的安全会话中。</p>
+
+        <p class="alert alert-error" data-login-error role="alert" hidden></p>
+        <p class="alert alert-info" data-login-notice role="status" hidden></p>
+
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="field">
+            <label for="loginUsername">用户名</label>
+            <input id="loginUsername" name="username" type="text" autocomplete="username"
+                   spellcheck="false" maxlength="64" required aria-describedby="loginUsernameError">
+            <p class="field-error" id="loginUsernameError" data-error-for="username" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">密码</label>
+            <div class="password-wrap">
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password"
+                     maxlength="128" required aria-describedby="loginPasswordError">
+              <button type="button" class="password-toggle" id="togglePassword"
+                      aria-controls="loginPassword" aria-pressed="false" aria-label="显示密码">显示</button>
+            </div>
+            <p class="field-error" id="loginPasswordError" data-error-for="password" role="alert" hidden></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block login-submit" id="loginSubmit">登录后台</button>
+        </form>
+
+        <div class="login-card-foot">
+          <p>本页面不提供公开注册或找回密码入口；管理员账号由站点维护人员离线初始化。</p>
+          <a class="text-link" href="/">返回普通网站首页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body>
+</html>

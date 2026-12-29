@@ -1,0 +1,699 @@
+/* ============================================================
+   作品广场、作品详情、我的作品（S12.3）
+   延续宣纸底、墨色、朱砂与鎏金细线，突出作品图片本身
+   ============================================================ */
+
+.works-page {
+  background: var(--xuanzhi);
+}
+
+.works-page main {
+  min-height: 60vh;
+}
+
+/* ---------- 顶部题头入口 ---------- */
+
+.works-masthead .breadcrumb {
+  color: var(--legacy-a99a7f);
+}
+
+.works-masthead .breadcrumb a {
+  color: var(--legacy-cfc3ab);
+}
+
+.works-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.works-masthead .works-entry-links .btn {
+  border-color: rgba(201, 169, 106, 0.6);
+  color: var(--legacy-f0dfb8);
+  background: transparent;
+}
+
+.works-masthead .works-entry-links .btn:hover {
+  background: rgba(201, 169, 106, 0.16);
+  color: var(--legacy-fff4dc);
+}
+
+.works-masthead .works-entry-links .btn-solid {
+  border-color: var(--zhusha);
+  background: var(--zhusha);
+  color: var(--color-white);
+}
+
+.works-masthead .works-entry-links .btn-solid:hover {
+  border-color: var(--zhusha-dark);
+  background: var(--zhusha-dark);
+}
+
+/* ---------- 广场主体与筛选 ---------- */
+
+.works-main {
+  max-width: 1120px;
+  margin: 2rem auto 0;
+  padding: 0 1rem 1rem;
+}
+
+.works-filter-row {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.source-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.source-filters .filter-chip {
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.source-filters .filter-chip[aria-pressed="true"] {
+  background: var(--zhusha);
+  border-color: var(--zhusha);
+  color: var(--color-white);
+}
+
+.works-grid .state-box-actions,
+.myworks-guard .state-box-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.works-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  min-height: 2.6rem;
+  margin: 0.9rem 0 1.3rem;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.works-meta p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.works-meta-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+/* ---------- 作品网格与卡片 ---------- */
+
+.works-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.35rem;
+}
+
+@media (min-width: 768px) {
+  .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .works-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1025px) {
+  .works-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.work-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--zhusha);
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+
+.work-card:hover {
+  box-shadow: 0 12px 26px rgba(44, 40, 32, 0.12);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card {
+    transition: none;
+  }
+
+  .work-card:hover {
+    transform: none;
+  }
+}
+
+.work-cover-link {
+  display: block;
+  text-decoration: none;
+}
+
+.work-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 253, 247, 0.85), rgba(227, 217, 196, 0.55)),
+    var(--legacy-efe8d8);
+  border-bottom: 1px solid var(--border);
+}
+
+.work-cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.work-cover-img[hidden] {
+  display: none;
+}
+
+.work-cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--legacy-7c6f57);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+}
+
+.work-cover-fallback[hidden] {
+  display: none;
+}
+
+.work-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0.95rem 1.05rem 1.05rem;
+}
+
+.work-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.work-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--legacy-faf6ec);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+}
+
+.work-chip[hidden] {
+  display: none;
+}
+
+.work-chip.is-ai {
+  border-color: var(--zhusha);
+  background: var(--legacy-fbeee9);
+  color: var(--zhusha);
+  font-weight: 600;
+}
+
+.work-chip.is-status-published {
+  border-color: var(--liujin);
+  color: var(--legacy-7a5b1e);
+  background: var(--legacy-faf3e3);
+}
+
+.work-chip.is-status-hidden,
+.work-chip.is-status-rejected {
+  border-color: var(--legacy-8a713f);
+  color: var(--legacy-7a5b1e);
+  background: var(--legacy-f4ecdc);
+}
+
+.work-chip.is-status-pending_review {
+  border-color: var(--zhusha);
+  color: var(--zhusha);
+  background: var(--legacy-fbeee9);
+}
+
+.work-title {
+  margin: 0.1rem 0 0.35rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: var(--mo);
+  word-break: break-word;
+}
+
+.work-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-title a:hover,
+.work-title a:focus-visible {
+  color: var(--zhusha);
+}
+
+.work-author,
+.work-date {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--legacy-7c6f57);
+  overflow-wrap: anywhere;
+}
+
+.work-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.work-link {
+  font-size: var(--text-sm);
+  color: var(--zhusha);
+  text-decoration: none;
+}
+
+.work-link:hover,
+.work-link:focus-visible {
+  color: var(--zhusha-dark);
+}
+
+.work-delete-btn {
+  min-height: 34px;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--zhusha);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.work-delete-btn:hover,
+.work-delete-btn:focus-visible {
+  border-color: var(--zhusha);
+  background: var(--legacy-fbeee9);
+}
+
+.work-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.works-grid .state-box {
+  grid-column: 1 / -1;
+}
+
+/* ---------- 作品详情 ---------- */
+
+.artwork-detail-main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.4rem 1rem 2rem;
+}
+
+.artwork-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  margin-top: 1rem;
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  background: var(--color-surface);
+}
+
+@media (max-width: 1024px) {
+  .artwork-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: 1rem;
+  }
+}
+
+.detail-figure {
+  position: relative;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  max-height: 70vh;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 253, 247, 0.85), rgba(227, 217, 196, 0.55)),
+    var(--legacy-efe8d8);
+}
+
+.detail-figure img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.detail-figure img[hidden] {
+  display: none;
+}
+
+.detail-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--legacy-7c6f57);
+  font-size: var(--text-sm);
+}
+
+.detail-fallback[hidden] {
+  display: none;
+}
+
+.detail-info {
+  min-width: 0;
+}
+
+.detail-title {
+  margin: 0.35rem 0 0.8rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: var(--mo);
+  word-break: break-word;
+}
+
+.detail-meta {
+  margin: 0 0 1.1rem;
+  padding: 0 0 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  line-height: 1.9;
+  color: var(--color-muted);
+}
+
+.detail-meta p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-section-title {
+  margin: 0 0 0.45rem;
+  font-size: var(--text-sm);
+  letter-spacing: 0.18em;
+  color: var(--legacy-8a713f);
+  font-weight: 600;
+}
+
+.detail-description {
+  margin: 0 0 1.2rem;
+  font-size: var(--text-sm);
+  line-height: 1.95;
+  color: var(--legacy-4a4336);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.detail-description.is-empty {
+  color: var(--legacy-8b7d66);
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.artwork-detail-main .breadcrumb--detail {
+  color: var(--legacy-7c6f57);
+}
+
+.artwork-detail-main .breadcrumb--detail a {
+  color: var(--color-muted);
+}
+
+.artwork-detail-main .breadcrumb--detail a:hover {
+  color: var(--zhusha);
+}
+
+/* ---------- 我的作品 ---------- */
+
+.myworks-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.4rem 0 0.4rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.myworks-head-main {
+  min-width: 0;
+}
+
+.myworks-kicker {
+  margin: 0 0 0.35rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.28em;
+  color: var(--legacy-8a713f);
+}
+
+.myworks-head h1 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  color: var(--mo);
+}
+
+.myworks-lead {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--color-muted);
+}
+
+.myworks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.myworks-status {
+  margin: 1rem 0;
+  min-height: 1.5rem;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.myworks-notice {
+  margin: 1rem 0 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--legacy-faf3e3);
+  color: var(--legacy-6b4f17);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.myworks-notice.is-error {
+  border-color: var(--zhusha);
+  background: var(--legacy-fbeee9);
+  color: var(--zhusha);
+}
+
+.myworks-notice[hidden],
+[data-myworks-app][hidden],
+.myworks-guard[hidden] {
+  display: none;
+}
+
+.myworks-status.is-success {
+  color: var(--legacy-7a5b1e);
+}
+
+.myworks-status.is-error {
+  color: var(--zhusha);
+}
+
+/* 登录墙与其余受保护页（AI 问答 / AI 图片创作 / 上传 / 投稿）的 .auth-guide 保持同一套视觉：
+   左对齐、朱砂左边线、圆角、说明文字用深墨色而不是低对比灰。
+   居中 + 无左边线 + muted 灰会让这张卡片看上去像加载失败，也和全站登录墙不一致。 */
+.myworks-guard {
+  max-width: 40rem;
+  margin: 2.2rem auto;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--zhusha);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.myworks-guard h1,
+.myworks-guard h2 {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-serif);
+  color: var(--zhusha);
+  font-size: var(--text-lg);
+}
+
+.myworks-guard p {
+  margin: 0 0 1.1rem;
+  color: var(--legacy-4a4336);
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
+.myworks-guard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.6rem;
+}
+
+/* ---------- 删除二次确认弹窗 ---------- */
+
+.works-dialog {
+  width: min(92vw, 27rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--mo);
+  box-shadow: 0 24px 60px rgba(20, 18, 15, 0.35);
+}
+
+.works-dialog::backdrop {
+  background: rgba(20, 18, 15, 0.55);
+}
+
+.works-dialog-body {
+  padding: 1.35rem 1.4rem 1.2rem;
+}
+
+.works-dialog h2 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  color: var(--mo);
+}
+
+.works-dialog p {
+  margin: 0 0 0.7rem;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--legacy-544c3b);
+  overflow-wrap: anywhere;
+}
+
+.works-dialog p.works-dialog-note {
+  color: var(--legacy-7c6f57);
+  font-size: var(--text-xs);
+}
+
+.works-dialog-error {
+  margin: 0.6rem 0 0;
+  color: var(--zhusha);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.works-dialog-error[hidden] {
+  display: none;
+}
+
+.works-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.works-dialog-actions .btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+/* 按钮自身的 display 会覆盖浏览器默认 [hidden]，这里统一保证隐藏状态真的不可见 */
+.state-box-actions .btn[hidden],
+.works-dialog-actions .btn[hidden],
+.myworks-guard-actions .btn[hidden],
+.works-entry-links .btn[hidden] {
+  display: none;
+}
+
+/* ---------- 窄屏细节 ---------- */
+
+@media (max-width: 480px) {
+  .works-masthead .masthead-seal {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: var(--text-xs);
+  }
+
+  .myworks-head {
+    align-items: flex-start;
+  }
+
+  .myworks-actions .btn,
+  .detail-actions .btn,
+  .works-entry-links .btn {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="审核、下架与恢复公开作品。">
+  <meta property="og:title" content="作品审核 - AI非遗文化创作工坊 · 管理后台">
+  <meta property="og:description" content="审核、下架与恢复公开作品。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI非遗文化创作工坊">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>作品审核 - AI非遗文化创作工坊 · 管理后台</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/heritage-states.css?v=3">
+  <link rel="stylesheet" href="/admin/css/admin.css?v=2">
+  <script src="../js/runtime-config.js"></script>
+  <script src="/js/dom-utils.js?v=1" defer></script>
+  <script src="/js/routes.js?v=3" defer></script>
+  <script src="/js/site-meta.js?v=1" defer></script>
+  <script src="/js/icons.js?v=1" defer></script>
+  <script src="/js/illustrations.js?v=1" defer></script>
+  <script src="/js/placeholder.js?v=1" defer></script>
+  <script src="/js/confirm-dialog.js?v=1" defer></script>
+  <script src="/js/heritage-states.js?v=1" defer></script>
+  <script src="/js/http.js?v=1" defer></script>
+  <script src="/admin/js/admin-api.js" defer></script>
+  <script src="/admin/js/admin-shell.js" defer></script>
+  <script src="/admin/js/admin-labels.js" defer></script>
+  <script src="/admin/js/admin-feedback.js" defer></script>
+  <script src="/admin/js/admin-table.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="/admin/js/admin-auth.js" defer></script>
+  <script src="/admin/js/admin-artworks.js" defer></script>
+  <link rel="stylesheet" href="/css/exhibition.css?v=4">
+  <link rel="stylesheet" href="/css/guide.css?v=2">
+  <script src="/js/chat-core.js?v=1" defer></script>
+  <script src="/js/guide.js?v=5" defer></script>
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#adminContent">跳到主要内容</a>
+  <div class="admin-shell" id="adminShell" data-page="artworks">
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="后台导航">
+      <!-- 侧栏由 admin/js/admin-shell.js 按 NAV_ITEMS 生成（A-01） -->
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-controls="adminSidebar" aria-expanded="false" aria-label="打开后台导航">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+          </button>
+          <span class="topbar-title" id="topbarTitle">作品审核</span>
+        </div>
+        <div class="topbar-right">
+          <div class="admin-identity" id="adminIdentity" data-sensitive-region hidden>
+            <span class="identity-avatar" id="adminAvatar" aria-hidden="true">管</span>
+            <span class="identity-text"><strong id="adminNickname"></strong><small id="adminMeta"></small></span>
+          </div>
+          <a class="topbar-link" href="/">返回普通网站</a>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <main class="admin-content" id="adminContent">
+        <nav class="breadcrumb" id="breadcrumb" aria-label="面包屑"></nav>
+        <div class="page-head">
+          <div class="page-head-text">
+            <h1 id="pageTitle">作品审核</h1>
+            <p class="page-desc">查看用户发布的作品展示副本与审核记录；驳回、下架与恢复仅支持单件操作且必须填写原因，不提供批量审核。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" id="refreshListBtn" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3"/><path d="M20 20v-4h-4"/></svg>
+              <span>刷新列表</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="filter-card" aria-label="作品筛选">
+          <form id="artworkFilterForm" class="filter-form" novalidate>
+            <div class="field filter-field filter-field-wide">
+              <label for="filterQ">标题关键词</label>
+              <input id="filterQ" name="q" type="search" maxlength="80" autocomplete="off"
+                     placeholder="按作品标题包含搜索">
+            </div>
+            <div class="field filter-field">
+              <label for="filterStatus">作品状态</label>
+              <select id="filterStatus" name="status">
+                <option value="">全部状态</option>
+                <option value="published">已公开</option>
+                <option value="rejected">已驳回</option>
+                <option value="hidden">已下架</option>
+                <option value="pending_review">待审核（预留）</option>
+              </select>
+            </div>
+            <div class="field filter-field">
+              <label for="filterSource">作品来源</label>
+              <select id="filterSource" name="source">
+                <option value="">全部来源</option>
+                <option value="upload">用户上传</option>
+                <option value="generated">AI 生成</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button type="submit" class="btn btn-primary">查询</button>
+              <button type="button" class="btn btn-secondary" id="resetFiltersBtn">重置筛选</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="list-meta" id="artworkMeta" data-sensitive-region aria-live="polite"></div>
+        <div id="artworkResults" data-sensitive-region aria-live="polite">
+          <div class="state-box state-loading"><span class="spinner" aria-hidden="true"></span><p class="state-text">正在加载作品列表…</p></div>
+        </div>
+        <nav id="artworkPagination" data-sensitive-region aria-label="作品列表分页"></nav>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="auth-gate" id="authGate" aria-labelledby="authGateTitle"></dialog>
+  <dialog class="admin-modal" id="adminModal" aria-labelledby="adminModalTitle"></dialog>
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+
+</body>
+</html>

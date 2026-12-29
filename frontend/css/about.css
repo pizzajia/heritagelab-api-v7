@@ -1,0 +1,168 @@
+/* ============================================================
+   关于我们页样式
+   - 原来四张等权重卡片各带一个大标题，页面像四段互不相干的说明；
+     改成「正文两栏 + 侧栏行动卡」：正文讲内容与来源、使用提示，
+     侧栏只放唯一的行动入口，全页只有一个 Primary 按钮。
+   - 正文与说明文字不再用 .muted 灰，正文用墨色、辅助用暖灰，保证对比度。
+   ============================================================ */
+
+.about {
+  max-width: 60rem;
+  margin: 2.5rem auto 3.5rem;
+}
+
+.about-head {
+  margin: 0 0 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.about-head h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+  line-height: 1.25;
+  color: var(--mo);
+}
+
+.about-lead {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--legacy-4a4336);
+  font-size: var(--text-base);
+  line-height: 1.85;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+/* 宽屏：正文在左、行动卡在右，行动卡固定宽度，不随正文拉伸。 */
+@media (min-width: 1024px) {
+  .about-grid {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .about-side {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+.about-main {
+  display: grid;
+  gap: 2rem;
+}
+
+.about-section h2,
+.about-cta h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-lg);
+  color: var(--mo);
+}
+
+.about-section p {
+  margin: 0 0 0.75rem;
+  color: var(--legacy-4a4336);
+  font-size: var(--text-sm);
+  line-height: 1.85;
+}
+
+.about-section p:last-child {
+  margin-bottom: 0;
+}
+
+/* 三条事实用「术语 + 说明」呈现，术语列固定宽度，扫读时一列对齐。 */
+.about-facts {
+  display: grid;
+  gap: 0;
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.about-facts > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.about-facts dt {
+  color: var(--mo);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.about-facts dd {
+  margin: 0;
+  color: var(--legacy-4a4336);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+}
+
+.about-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-list li {
+  position: relative;
+  padding-left: 1rem;
+  color: var(--legacy-4a4336);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+}
+
+.about-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--zhusha);
+}
+
+/* 行动卡：页面唯一的 Primary 按钮放在这里。 */
+.about-cta {
+  padding: 1.5rem 1.5rem 1.75rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--zhusha);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.about-cta p {
+  margin: 0 0 1rem;
+  color: var(--legacy-4a4336);
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
+.about-cta p:last-child {
+  margin-bottom: 0;
+}
+
+.about-cta .btn {
+  width: 100%;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .about {
+    margin: 1.75rem auto 2.5rem;
+  }
+
+  .about-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}

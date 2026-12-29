@@ -1,0 +1,837 @@
+/* ============================================================
+   非遗文化图录（列表 + 详情）
+   视觉语言与首页一致：宣纸底、墨字、朱砂、鎏金细线
+   ============================================================ */
+
+.archive-page {
+  background: var(--xuanzhi);
+}
+
+.archive-page main {
+  min-height: 60vh;
+}
+
+/* ---------- 顶部文化题头 ---------- */
+
+.archive-masthead {
+  position: relative;
+  padding: 1.6rem 0 2.4rem;
+  background: var(--ink-900);
+  color: var(--color-paper);
+  border-bottom: 1px solid rgba(201, 169, 106, 0.3);
+  overflow: hidden;
+}
+
+.archive-masthead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, rgba(201, 169, 106, 0.06) 0 1px, transparent 1px 96px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, var(--color-black) 40%, transparent);
+  mask-image: linear-gradient(180deg, transparent, var(--color-black) 40%, transparent);
+}
+
+.archive-masthead .container {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 1.4rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  color: var(--legacy-a99a7f);
+}
+
+.breadcrumb a {
+  color: var(--legacy-cfc3ab);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-paper);
+}
+
+.breadcrumb span {
+  color: var(--legacy-8d7f66);
+}
+
+.masthead-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.masthead-text {
+  max-width: 44rem;
+}
+
+.archive-masthead .eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.32em;
+  color: var(--legacy-b9a274);
+}
+
+.archive-masthead h1 {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  color: var(--color-paper);
+}
+
+.archive-lead {
+  margin: 0;
+  max-width: 38rem;
+  font-size: var(--text-sm);
+  line-height: 1.9;
+  color: var(--legacy-c3b69e);
+}
+
+.masthead-seal {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-top: 0.4rem;
+  border: 1px solid rgba(247, 243, 232, 0.28);
+  background: var(--zhusha);
+  color: var(--color-paper);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  writing-mode: vertical-rl;
+  transform: rotate(-2deg);
+}
+
+/* 搜索行 */
+.archive-search {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.8rem;
+  max-width: 34rem;
+}
+
+.archive-search input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid rgba(201, 169, 106, 0.45);
+  border-radius: var(--radius-sm);
+  background: rgba(247, 243, 232, 0.06);
+  color: var(--color-paper);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.archive-search input[type="search"]::placeholder {
+  color: var(--legacy-9c8f79);
+}
+
+.archive-search input[type="search"]:focus-visible {
+  outline: 2px solid var(--liujin);
+  outline-offset: 1px;
+}
+
+.archive-search .btn {
+  border-color: var(--zhusha);
+  background: var(--zhusha);
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+.archive-search .btn:hover {
+  background: var(--zhusha-dark);
+  border-color: var(--zhusha-dark);
+}
+
+/* ---------- 分类与状态 ---------- */
+
+.archive-main {
+  max-width: 1120px;
+  margin: 2rem auto 0;
+  padding: 0 1rem;
+}
+
+.filter-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-label {
+  flex: none;
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
+  color: var(--legacy-8a713f);
+}
+
+.filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-chip {
+  display: inline-block;
+  padding: 0.28rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--legacy-5d5342);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filter-chip:hover {
+  border-color: var(--zhusha);
+  color: var(--zhusha);
+}
+
+.filter-chip[aria-current="true"] {
+  background: var(--zhusha);
+  border-color: var(--zhusha);
+  color: var(--color-white);
+}
+
+.list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.6rem;
+  margin: 0.9rem 0 1.4rem;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* S8.4 修复：长关键词允许在任意字符处换行，给清除筛选链接留出空间。 */
+#status {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.text-link {
+  color: var(--zhusha);
+  text-decoration: none;
+  flex-shrink: 0;
+  margin-left: 0.6rem;
+}
+
+.text-link:hover {
+  color: var(--zhusha-dark);
+}
+
+/* ---------- 卡片网格 ---------- */
+
+.heritage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+.heritage-card {
+  --tone: var(--zhusha);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--tone);
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+
+.heritage-card:hover {
+  box-shadow: 0 12px 26px rgba(44, 40, 32, 0.12);
+  transform: translateY(-2px);
+}
+
+.heritage-card[data-category="传统技艺"] { --tone: var(--cat-craft); }
+.heritage-card[data-category="传统美术"] { --tone: var(--cat-art); }
+.heritage-card[data-category="传统戏剧"] { --tone: var(--cat-drama); }
+.heritage-card[data-category="民俗"] { --tone: var(--cat-folk); }
+.heritage-card[data-category="传统音乐"] { --tone: var(--cat-music); }
+.heritage-card[data-category="传统舞蹈"] { --tone: var(--cat-dance); }
+
+.card-cover-link {
+  display: block;
+  text-decoration: none;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+.card-kicker {
+  margin: 0;
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  color: var(--tone);
+}
+
+.card-title {
+  margin: 0.35rem 0 0.3rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--mo);
+  word-break: break-word;
+}
+
+.card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-title a:hover {
+  color: var(--zhusha);
+}
+
+.card-region {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--legacy-7c6f57);
+  word-break: break-word;
+}
+
+.card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--legacy-544c3b);
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: auto 0 0;
+  padding-top: 0.9rem;
+}
+
+.card-level {
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--tone);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  color: var(--tone);
+}
+
+.card-link {
+  font-size: var(--text-sm);
+  color: var(--zhusha);
+  text-decoration: none;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--zhusha-dark);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-link span {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+
+  .card-link:hover span {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- 封面：有图正常显示，无图用印章式占位 ---------- */
+
+.cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(152deg, var(--accent, var(--legacy-8a5a2b)) 0%, var(--legacy-241f18) 92%);
+}
+
+.cover--card { aspect-ratio: 4 / 3; }
+.cover--mini { aspect-ratio: 16 / 10; }
+.cover--detail { aspect-ratio: 4 / 3; min-height: 240px; }
+
+.cover-grid {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(247, 243, 232, 0.12) 0%, rgba(247, 243, 232, 0) 62%);
+  pointer-events: none;
+}
+
+.cover-glyph {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 7vw, 3.2rem);
+  line-height: 1;
+  color: var(--color-paper);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.cover-seal {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid rgba(247, 243, 232, 0.45);
+  color: rgba(247, 243, 232, 0.88);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  writing-mode: vertical-rl;
+}
+
+.cover-frame {
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  border: 1px solid rgba(247, 243, 232, 0.16);
+}
+
+/* ---------- 分页 ---------- */
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 2.4rem 0 0;
+}
+
+.pager-num,
+.pager-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border);
+  background: var(--color-surface);
+  color: var(--legacy-5d5342);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.pager-num:hover,
+.pager-step:hover {
+  border-color: var(--zhusha);
+  color: var(--zhusha);
+}
+
+.pager-num[aria-current="page"] {
+  background: var(--zhusha);
+  border-color: var(--zhusha);
+  color: var(--color-white);
+}
+
+/* ---------- 状态：加载 / 空结果 / 异常 ---------- */
+
+.state-box {
+  grid-column: 1 / -1;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--border);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.state-box h2 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  color: var(--mo);
+}
+
+.state-box p {
+  margin: 0 0 1.2rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.heritage-grid.is-loading {
+  pointer-events: none;
+}
+
+/* F-02：本地骨架已删除，统一使用 css/heritage-states.css 的 hs-skeleton-*。 */
+
+/* ---------- 详情 ---------- */
+
+.detail-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-bottom: 1rem;
+}
+
+.breadcrumb--detail {
+  margin: 0 0 1.4rem;
+  color: var(--legacy-7c6f57);
+}
+
+.breadcrumb--detail a {
+  color: var(--color-muted);
+}
+
+.breadcrumb--detail span {
+  color: var(--legacy-9a8d76);
+}
+
+.detail-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 2.2rem;
+  align-items: center;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-cover-wrap {
+  border: 1px solid var(--border);
+  padding: 8px;
+  background: var(--color-surface);
+}
+
+.detail-kicker {
+  margin: 0 0 0.6rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  color: var(--legacy-7d6533);
+}
+
+.detail-intro h1 {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: var(--mo);
+  word-break: break-word;
+}
+
+.detail-desc {
+  margin: 0 0 1.4rem;
+  font-size: var(--text-sm);
+  line-height: 1.95;
+  color: var(--legacy-4b4438);
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.detail-sections {
+  max-width: 46rem;
+  margin: 2.4rem auto 0;
+}
+
+.detail-section {
+  margin-bottom: 2.2rem;
+}
+
+.detail-section h2 {
+  margin: 0 0 0.7rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--liujin);
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  letter-spacing: 0.08em;
+  color: var(--mo);
+}
+
+.detail-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 2;
+  color: var(--legacy-433c31);
+  text-align: justify;
+}
+
+.detail-source {
+  padding: 0.9rem 1rem;
+  border-left: 2px solid rgba(201, 169, 106, 0.7);
+  background: rgba(201, 169, 106, 0.09);
+  font-size: var(--text-sm);
+  line-height: 1.9;
+  color: var(--legacy-6a5f4c);
+  text-align: left;
+}
+
+/* 工艺步骤 */
+.craft-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.craft-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 2.5rem;
+  font-size: var(--text-sm);
+  line-height: 1.85;
+  color: var(--legacy-433c31);
+}
+
+.craft-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.12rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 169, 106, 0.75);
+  border-radius: 50%;
+  font-size: var(--text-xs);
+  color: var(--legacy-8a713f);
+  font-variant-numeric: tabular-nums;
+}
+
+.steps-note {
+  margin: 0.8rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--legacy-7a6f5c);
+}
+
+/* 同类项目 */
+.related {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.related-head h2 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  letter-spacing: 0.06em;
+  color: var(--mo);
+}
+
+.related-head p {
+  margin: 0 0 1.2rem;
+  font-size: var(--text-xs);
+  color: var(--legacy-7a6f5c);
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.mini-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: var(--color-surface);
+  color: var(--mo);
+  text-decoration: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.mini-card:hover {
+  border-color: var(--zhusha);
+  box-shadow: 0 8px 18px rgba(44, 40, 32, 0.1);
+}
+
+.mini-body {
+  display: block;
+  padding: 0.75rem 0.9rem 0.9rem;
+}
+
+.mini-name {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.mini-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: var(--text-xs);
+  color: var(--legacy-7c6f57);
+}
+
+/* 无内容栏目与空字段由脚本跳过，这里只兜底隐藏空文本 */
+.detail-section:empty {
+  display: none;
+}
+
+.archive-guide-entry {
+  margin-bottom: 1rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.archive-page .guide-menu :is(.guide-welcome, .guide-shortcut) {
+  overflow-wrap: anywhere;
+}
+.archive-page .detail-section h2 { scroll-margin-top: 6rem; }
+
+/* 详情视图隐藏列表专用区块 */
+.archive-page[data-view="detail"] .archive-search,
+.archive-page[data-view="detail"] .filter-row,
+.archive-page[data-view="detail"] #resetLink,
+.archive-page[data-view="detail"] #status {
+  display: none;
+}
+
+/* 详情视图的题头只保留面包屑，项目标题交给正文 */
+.archive-page[data-view="detail"] .masthead-text,
+.archive-page[data-view="detail"] .masthead-seal {
+  display: none;
+}
+
+.archive-page[data-view="detail"] .archive-masthead {
+  padding: 1.2rem 0 1.2rem;
+}
+
+.archive-page[data-view="detail"] .breadcrumb {
+  margin-bottom: 0;
+}
+
+/* 辅助类 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1024px) {
+  .heritage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .detail-head {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .archive-masthead {
+    padding: 1.2rem 0 1.8rem;
+  }
+
+  .masthead-seal {
+    display: none;
+  }
+
+  .archive-search {
+    margin-top: 1.2rem;
+  }
+
+  .filter-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .list-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .detail-sections {
+    margin-top: 1.8rem;
+  }
+
+  .detail-text {
+    text-align: left;
+  }
+}
+
+@media (max-width: 768px) {
+  .heritage-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .archive-search {
+    flex-direction: column;
+  }
+
+  .archive-search .btn {
+    width: 100%;
+  }
+
+  .card-title {
+    font-size: var(--text-lg);
+  }
+
+  .detail-cover-wrap {
+    padding: 8px;
+  }
+}
+
+/* 减少动效 */
+@media (prefers-reduced-motion: reduce) {
+  .heritage-card:hover {
+    transform: none;
+  }
+}
+
+/* H-03：原内联 margin 收拢为语义类 */
+.archive-submit-entry { margin: var(--space-3) 0 0; }

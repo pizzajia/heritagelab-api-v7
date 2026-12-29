@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AI非遗文化创作工坊">
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="#123c38"/>
+  <rect x="6.5" y="6.5" width="51" height="51" rx="9" fill="none" stroke="#b08d4f" stroke-width="2"/>
+  <path d="M12 12h8M44 12h8M12 52h8M44 52h8" fill="none" stroke="#b08d4f" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
+  <text x="32" y="44.5" text-anchor="middle" font-size="36" font-weight="700" fill="#f1dfb8" font-family="Songti SC, Noto Serif SC, Microsoft YaHei, serif">遗</text>
+</svg>

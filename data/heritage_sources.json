@@ -1,0 +1,401 @@
+{
+ "version": "1.0",
+ "generated_at": "2026-12-29",
+ "scope": "仅公开已审核非遗资料、封面、来源与许可；不含用户数据/账号/密钥",
+ "covers": [
+  {
+   "heritage_id": 1,
+   "name": "景德镇手工制瓷技艺",
+   "stored_name": "315ee95a67734a82bb5595cf93275701.jpg",
+   "filename": "景德镇古窑民俗博览区 半成品瓷器 09.jpg",
+   "mime_type": "image/jpeg",
+   "size": 471376,
+   "sha256": "10dde96a854d1f6248fe50ad98d6f5fc075aa8c494810c7dc92d9999194f66cf"
+  },
+  {
+   "heritage_id": 2,
+   "name": "苏绣",
+   "stored_name": "a109ee4642864882add2472291f63751.jpg",
+   "filename": "Shuzhou.manufaktura.jedwabny.haft.artystyczny.JPG",
+   "mime_type": "image/jpeg",
+   "size": 312964,
+   "sha256": "94e6c3cf92e4a41a533e6a26a7ecc163fe1d297431816eed31f781ad0f74e061"
+  },
+  {
+   "heritage_id": 3,
+   "name": "昆曲",
+   "stored_name": "9d0b0a989d90431bb97ee6381f5845de.jpg",
+   "filename": "IMGP0791 (24003768281).jpg",
+   "mime_type": "image/jpeg",
+   "size": 237059,
+   "sha256": "57b07da74cc63ec73602480e83c4977132646bdbbb80a2f55ce394e4db665562"
+  },
+  {
+   "heritage_id": 4,
+   "name": "中国剪纸",
+   "stored_name": "efd7312fe8194c5dabdc00fbff690cdb.jpg",
+   "filename": "Chinese paper cuttings.jpg",
+   "mime_type": "image/jpeg",
+   "size": 515615,
+   "sha256": "7e783e14a77bdd4f503214b255bb380bf2cc7789ac8a5ce4f77375c4fada2b4e"
+  },
+  {
+   "heritage_id": 5,
+   "name": "龙泉青瓷传统烧制技艺",
+   "stored_name": "89e5ad1fd45144fbad13ed46e75f3e62.jpg",
+   "filename": "Southern Song Longquan Ware Celadon Censer.jpg",
+   "mime_type": "image/jpeg",
+   "size": 110669,
+   "sha256": "84f85a51953cfd791b582b2e0f911990b98994d97913df2c59cd25a5c1e6d00a"
+  },
+  {
+   "heritage_id": 6,
+   "name": "京剧",
+   "stored_name": "2a2c06f6f9164001b1bf22fefc5341fd.jpg",
+   "filename": "天津市青年京剧团《法门寺》中华剧院.jpg",
+   "mime_type": "image/jpeg",
+   "size": 228493,
+   "sha256": "13d7f0c5cfbdd664a96e1df2d648e20f64629d355d7284436b6220b61287400a"
+  },
+  {
+   "heritage_id": 7,
+   "name": "南京云锦木机妆花手工织造技艺",
+   "stored_name": "063d0d941bd740e394b1b6d786334389.jpg",
+   "filename": "Nanjing Brocade Loom.jpg",
+   "mime_type": "image/jpeg",
+   "size": 301747,
+   "sha256": "b04cb355d8e179f41df61c53e6f2e630e5e13aa16cabec7ca252457d9fce157c"
+  },
+  {
+   "heritage_id": 8,
+   "name": "二十四节气",
+   "stored_name": "5ba1208d15b64fac9f5ae81af5b17249.jpg",
+   "filename": "4.3.6.24节气.3.jpg",
+   "mime_type": "image/jpeg",
+   "size": 226486,
+   "sha256": "3dbd1e87316955c33f648120a3c822f370e3b8384494b47b091445ce9bc90189"
+  },
+  {
+   "heritage_id": 9,
+   "name": "青花瓷",
+   "stored_name": "01f4f0b88bb64dda9b18096e5a011864.jpg",
+   "filename": "Chinese - Pair of Vases with European Women - Walters 491913, 491914.jpg",
+   "mime_type": "image/jpeg",
+   "size": 395870,
+   "sha256": "744cc6da5aca2df373bbf8626221087c4f9fecbcbca4cf195cda2e27fb069473"
+  },
+  {
+   "heritage_id": 10,
+   "name": "皮影戏",
+   "stored_name": "9713982e8aaf4f319c2fd1e14e51894f.jpg",
+   "filename": "Stage Backdrops for the Green Snake, Shadow Puppetry of Shaanxi Province.jpg",
+   "mime_type": "image/jpeg",
+   "size": 634150,
+   "sha256": "cacb78f0b1c3db76522f7d9b3025632b44484688355d5b7f477bc954da867a65"
+  },
+  {
+   "heritage_id": 11,
+   "name": "榫卯",
+   "stored_name": "f4e23b34de9b456ba347174c6ee698e4.jpg",
+   "filename": "Interlocking wooden brackets.jpg",
+   "mime_type": "image/jpeg",
+   "size": 334154,
+   "sha256": "375a366be5bfd45dea44412c31a36dc1804cba84486a3105baaf01ea712385cc"
+  },
+  {
+   "heritage_id": 12,
+   "name": "竹编",
+   "stored_name": "ac6d77e756be47a6ad761fec4124cd33.jpg",
+   "filename": "Dongyang Bamboo Weaving Squirrel in Zhejiang Provincial Museum 2014-04.JPG",
+   "mime_type": "image/jpeg",
+   "size": 213636,
+   "sha256": "ddb1196997aa265537f0b2ee143b4afb51715cedd653d05fdcdd915939bf81a0"
+  },
+  {
+   "heritage_id": 13,
+   "name": "木版年画",
+   "stored_name": "899fd57c6e7e4d53ba98c4280119e030.jpg",
+   "filename": "杨柳青年画 庆赏元宵 清代 高桐轩作 天津博物馆藏.jpg",
+   "mime_type": "image/jpeg",
+   "size": 221610,
+   "sha256": "ad063acb6926156663504840e92cc2aee8f1a5e684006e708eaa837e422435f1"
+  }
+ ],
+ "sources": [
+  {
+   "id": 1,
+   "heritage_id": 1,
+   "title": "景德镇古窑民俗博览区 半成品瓷器 09",
+   "publisher": "Wikimedia Commons（摄影者 Liuxingy，Wiki Loves Folklore 2020）",
+   "url": "https://commons.wikimedia.org/wiki/File:%E6%99%AF%E5%BE%B7%E9%95%87%E5%8F%A4%E7%AA%91%E6%B0%91%E4%BF%97%E5%8D%9A%E8%A7%88%E5%8C%BA_%E5%8D%8A%E6%88%90%E5%93%81%E7%93%B7%E5%99%A8_09.jpg",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "景德镇古窑民俗博览区，半成品瓷器（未烧制的瓷坯）"
+  },
+  {
+   "id": 2,
+   "heritage_id": 2,
+   "title": "Shuzhou manufaktura jedwabny haft artystyczny",
+   "publisher": "Wikimedia Commons（摄影者 user:Kwz）",
+   "url": "https://commons.wikimedia.org/wiki/File:Shuzhou.manufaktura.jedwabny.haft.artystyczny.JPG",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "Suzhou, silk embroidery manufacture - silk paravent (screen)"
+  },
+  {
+   "id": 3,
+   "heritage_id": 3,
+   "title": "昆曲《牡丹亭·寻梦》蒋珂（IMGP0791）",
+   "publisher": "Wikimedia Commons（摄影者 陈文）",
+   "url": "https://commons.wikimedia.org/wiki/File:IMGP0791_%2824003768281%29.jpg",
+   "source_type": "other",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "昆曲《牡丹亭·寻梦》蒋珂"
+  },
+  {
+   "id": 4,
+   "heritage_id": 4,
+   "title": "Chinese paper cuttings",
+   "publisher": "Wikimedia Commons（摄影者 ProjectManhattan）",
+   "url": "https://commons.wikimedia.org/wiki/File:Chinese_paper_cuttings.jpg",
+   "source_type": "other",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "Chinese paper cuttings, with lucky words in Chinese for the Chinese New Year."
+  },
+  {
+   "id": 5,
+   "heritage_id": 5,
+   "title": "Southern Song Longquan Ware Celadon Censer",
+   "publisher": "上海博物馆（摄影者 Gary Lee Todd, Ph.D.，经 Wikimedia Commons 发布）",
+   "url": "https://commons.wikimedia.org/wiki/File:Southern_Song_Longquan_Ware_Celadon_Censer.jpg",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "上海博物馆陶瓷馆藏南宋龙泉窑青瓷鬲式炉"
+  },
+  {
+   "id": 6,
+   "heritage_id": 6,
+   "title": "天津市青年京剧团《法门寺》中华剧院",
+   "publisher": "Wikimedia Commons（摄影者 Sekiiii）",
+   "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E6%B4%A5%E5%B8%82%E9%9D%92%E5%B9%B4%E4%BA%AC%E5%89%A7%E5%9B%A2%E3%80%8A%E6%B3%95%E9%97%A8%E5%AF%BA%E3%80%8B%E4%B8%AD%E5%8D%8E%E5%89%A7%E9%99%A2.jpg",
+   "source_type": "other",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "天津市青年京剧团《法门寺》中华剧院演出剧照"
+  },
+  {
+   "id": 7,
+   "heritage_id": 7,
+   "title": "Nanjing Brocade Loom",
+   "publisher": "Wikimedia Commons（摄影者 KongFu Wang，摄于南京市民俗博物馆一带）",
+   "url": "https://commons.wikimedia.org/wiki/File:Nanjing_Brocade_Loom.jpg",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "A loom for weaving Nanjing Brocade, probably taken in Nanjing City Museum"
+  },
+  {
+   "id": 8,
+   "heritage_id": 8,
+   "title": "4.3.6.24节气.3",
+   "publisher": "Wikimedia Commons（作者 Yuyiding，PD-self 释出）",
+   "url": "https://commons.wikimedia.org/wiki/File:4.3.6.24%E8%8A%82%E6%B0%94.3.jpg",
+   "source_type": "other",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "中国农历二十四节气的形象表现"
+  },
+  {
+   "id": 9,
+   "heritage_id": 9,
+   "title": "Pair of Vases with European Women（Walters 491913, 491914）",
+   "publisher": "Walters Art Museum（经 Wikimedia Commons 发布）",
+   "url": "https://commons.wikimedia.org/wiki/File:Chinese_-_Pair_of_Vases_with_European_Women_-_Walters_491913%2C_491914.jpg",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "This is an example of blue and white porcelain."
+  },
+  {
+   "id": 10,
+   "heritage_id": 10,
+   "title": "Stage Backdrops for the Green Snake, Shadow Puppetry of Shaanxi Province",
+   "publisher": "上海博物馆藏品（经 Wikimedia Commons 发布）",
+   "url": "https://commons.wikimedia.org/wiki/File:Stage_Backdrops_for_the_Green_Snake%2C_Shadow_Puppetry_of_Shaanxi_Province.jpg",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "用于皮影戏《白蛇传》的道具（清代，陕西皮影）"
+  },
+  {
+   "id": 11,
+   "heritage_id": 11,
+   "title": "Interlocking wooden brackets",
+   "publisher": "Wikimedia Commons（摄影者 The war moose，摄于北京故宫）",
+   "url": "https://commons.wikimedia.org/wiki/File:Interlocking_wooden_brackets.jpg",
+   "source_type": "other",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "Interlocking wooden brackets on the inside of a palace in the Forbidden City."
+  },
+  {
+   "id": 12,
+   "heritage_id": 12,
+   "title": "Dongyang Bamboo Weaving Squirrel in Zhejiang Provincial Museum",
+   "publisher": "浙江省博物馆（摄影者 猫猫的日记本，经 Wikimedia Commons 发布）",
+   "url": "https://commons.wikimedia.org/wiki/File:Dongyang_Bamboo_Weaving_Squirrel_in_Zhejiang_Provincial_Museum_2014-04.JPG",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "东阳竹编松鼠，当代，何福礼作（浙江省博物馆藏）"
+  },
+  {
+   "id": 13,
+   "heritage_id": 13,
+   "title": "杨柳青年画 庆赏元宵（清代 高桐轩作）",
+   "publisher": "天津博物馆（经 Wikimedia Commons 发布）",
+   "url": "https://commons.wikimedia.org/wiki/File:%E6%9D%A8%E6%9F%B3%E9%9D%92%E5%B9%B4%E7%94%BB_%E5%BA%86%E8%B5%8F%E5%85%83%E5%AE%B5_%E6%B8%85%E4%BB%A3_%E9%AB%98%E6%A1%90%E8%BD%A9%E4%BD%9C_%E5%A4%A9%E6%B4%A5%E5%8D%9A%E7%89%A9%E9%A6%86%E8%97%8F.jpg",
+   "source_type": "museum",
+   "accessed_at": "2026-12-26 15:08:44",
+   "notes": "杨柳青年画《庆赏元宵》，清代，高桐轩作，天津博物馆藏"
+  }
+ ],
+ "licenses": [
+  {
+   "id": 1,
+   "heritage_id": 1,
+   "file_id": 1,
+   "source_record_id": 1,
+   "license_status": "authorized",
+   "license_name": "CC BY-SA 4.0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY-SA 4.0；图片说明：景德镇古窑民俗博览区，半成品瓷器（未烧制的瓷坯）；文件页：https://commons.wikimedia.org/wiki/File:%E6%99%AF%E5%BE%B7%E9%95%87%E5%8F%A4%E7%AA%91%E6%B0%91%E4%BF%97%E5%8D%9A%E8%A7%88%E5%8C%BA_%E5%8D%8A%E6%88%90%E5%93%81%E7%93%B7%E5%99%A8_09.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "Liuxingy / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 2,
+   "heritage_id": 2,
+   "file_id": 2,
+   "source_record_id": 2,
+   "license_status": "authorized",
+   "license_name": "CC BY-SA 3.0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY-SA 3.0；图片说明：Suzhou, silk embroidery manufacture - silk paravent (screen)；文件页：https://commons.wikimedia.org/wiki/File:Shuzhou.manufaktura.jedwabny.haft.artystyczny.JPG；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "user:Kwz / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 3,
+   "heritage_id": 3,
+   "file_id": 3,
+   "source_record_id": 3,
+   "license_status": "authorized",
+   "license_name": "CC BY 2.0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY 2.0；图片说明：昆曲《牡丹亭·寻梦》蒋珂；文件页：https://commons.wikimedia.org/wiki/File:IMGP0791_%2824003768281%29.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "陈文 / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 4,
+   "heritage_id": 4,
+   "file_id": 4,
+   "source_record_id": 4,
+   "license_status": "authorized",
+   "license_name": "CC BY-SA 3.0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY-SA 3.0；图片说明：Chinese paper cuttings, with lucky words in Chinese for the Chinese New Year.；文件页：https://commons.wikimedia.org/wiki/File:Chinese_paper_cuttings.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "ProjectManhattan / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 5,
+   "heritage_id": 5,
+   "file_id": 5,
+   "source_record_id": 5,
+   "license_status": "authorized",
+   "license_name": "CC0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC0；图片说明：上海博物馆陶瓷馆藏南宋龙泉窑青瓷鬲式炉；文件页：https://commons.wikimedia.org/wiki/File:Southern_Song_Longquan_Ware_Celadon_Censer.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "Gary Lee Todd, Ph.D. / Wikimedia Commons（CC0 无署名要求）",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 6,
+   "heritage_id": 6,
+   "file_id": 6,
+   "source_record_id": 6,
+   "license_status": "authorized",
+   "license_name": "CC BY 2.5",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY 2.5；图片说明：天津市青年京剧团《法门寺》中华剧院演出剧照；文件页：https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E6%B4%A5%E5%B8%82%E9%9D%92%E5%B9%B4%E4%BA%AC%E5%89%A7%E5%9B%A2%E3%80%8A%E6%B3%95%E9%97%A8%E5%AF%BA%E3%80%8B%E4%B8%AD%E5%8D%8E%E5%89%A7%E9%99%A2.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "Sekiiii / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 7,
+   "heritage_id": 7,
+   "file_id": 7,
+   "source_record_id": 7,
+   "license_status": "authorized",
+   "license_name": "CC BY-SA 2.0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY-SA 2.0；图片说明：A loom for weaving Nanjing Brocade, probably taken in Nanjing City Museum；文件页：https://commons.wikimedia.org/wiki/File:Nanjing_Brocade_Loom.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "KongFu Wang / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 8,
+   "heritage_id": 8,
+   "file_id": 8,
+   "source_record_id": 8,
+   "license_status": "authorized",
+   "license_name": "Public domain",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：Public domain；图片说明：中国农历二十四节气的形象表现；文件页：https://commons.wikimedia.org/wiki/File:4.3.6.24%E8%8A%82%E6%B0%94.3.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "Yuyiding / Wikimedia Commons（PD-self，无署名要求）",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 9,
+   "heritage_id": 9,
+   "file_id": 9,
+   "source_record_id": 9,
+   "license_status": "authorized",
+   "license_name": "Public domain",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：Public domain；图片说明：This is an example of blue and white porcelain.；文件页：https://commons.wikimedia.org/wiki/File:Chinese_-_Pair_of_Vases_with_European_Women_-_Walters_491913%2C_491914.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "Walters Art Museum（PD，无署名要求）",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 10,
+   "heritage_id": 10,
+   "file_id": 10,
+   "source_record_id": 10,
+   "license_status": "authorized",
+   "license_name": "Public domain",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：Public domain；图片说明：用于皮影戏《白蛇传》的道具（清代，陕西皮影）；文件页：https://commons.wikimedia.org/wiki/File:Stage_Backdrops_for_the_Green_Snake%2C_Shadow_Puppetry_of_Shaanxi_Province.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "上海博物馆藏（PD-Art，无署名要求）",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 11,
+   "heritage_id": 11,
+   "file_id": 11,
+   "source_record_id": 11,
+   "license_status": "authorized",
+   "license_name": "CC BY-SA 3.0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY-SA 3.0；图片说明：Interlocking wooden brackets on the inside of a palace in the Forbidden City.；文件页：https://commons.wikimedia.org/wiki/File:Interlocking_wooden_brackets.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "The war moose / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 12,
+   "heritage_id": 12,
+   "file_id": 12,
+   "source_record_id": 12,
+   "license_status": "authorized",
+   "license_name": "CC BY-SA 4.0",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：CC BY-SA 4.0；图片说明：东阳竹编松鼠，当代，何福礼作（浙江省博物馆藏）；文件页：https://commons.wikimedia.org/wiki/File:Dongyang_Bamboo_Weaving_Squirrel_in_Zhejiang_Provincial_Museum_2014-04.JPG；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "猫猫的日记本 / Wikimedia Commons",
+   "reviewed_at": "2026-12-26 15:08:44"
+  },
+  {
+   "id": 13,
+   "heritage_id": 13,
+   "file_id": 13,
+   "source_record_id": 13,
+   "license_status": "authorized",
+   "license_name": "Public domain",
+   "evidence_note": "Wikimedia Commons 文件页标注许可：Public domain；图片说明：杨柳青年画《庆赏元宵》，清代，高桐轩作，天津博物馆藏；文件页：https://commons.wikimedia.org/wiki/File:%E6%9D%A8%E6%9F%B3%E9%9D%92%E5%B9%B4%E7%94%BB_%E5%BA%86%E8%B5%8F%E5%85%83%E5%AE%B5_%E6%B8%85%E4%BB%A3_%E9%AB%98%E6%A1%90%E8%BD%A9%E4%BD%9C_%E5%A4%A9%E6%B4%A5%E5%8D%9A%E7%89%A9%E9%A6%86%E8%97%8F.jpg；已于 2026-12-26 人工核对许可状态与署名要求。",
+   "attribution": "高桐轩 作 / 天津博物馆藏（PD，无署名要求）",
+   "reviewed_at": "2026-12-26 15:08:44"
+  }
+ ]
+}

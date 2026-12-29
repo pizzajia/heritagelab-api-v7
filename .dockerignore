@@ -1,0 +1,44 @@
+# 构建上下文排除项（R1）：只保留运行所需；密钥/数据/测试材料/证据一律不进镜像
+# ---- 密钥与私有数据 ----
+.env
+.env.*
+!deploy/env.example
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+# 可写目录由卷提供（init_public_data.py 会从 data/covers 复制 13 张封面）
+uploads/**
+# ---- Python / 工具缓存 ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.mypy_cache/
+.ruff_cache/
+# ---- VCS / IDE / 系统 ----
+.git
+.gitignore
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# ---- 日志 / 备份 / 临时 ----
+*.log
+*.tmp
+*.bak
+tmp/
+# ---- 测试与证据（含自签私钥，绝不进镜像）----
+tests/
+certs/
+*.key
+*.csr
+*.srl
+evidence*/
+evidence-b*/
+# ---- 内部协作材料 ----
+AGENTS.md
+CLAUDE.md
+Trae*
+Codex*
+*.md.bak

@@ -1,0 +1,165 @@
+/* A-07 / G-05：页内 sprite 基类由 css/tokens.css 统一提供，本文件不重复定义。
+   G-03：小掌柜为「游戏化子品牌」，允许保留深绿底 + 橙黄卡票造型，
+   但颜色统一引用 tokens.css、边框改为 1px 半透明、阴影只留给真实浮层、
+   字体并入 --font-*、断点并入统一 4 档断点表。 */
+* { box-sizing: border-box }
+body {
+  margin:0; min-height:100vh; color:var(--legacy-482a1d);
+  font-family:var(--font-sans);
+  background:
+    radial-gradient(ellipse at center top,var(--legacy-317367),transparent 72%),
+    repeating-radial-gradient(circle at top left,var(--legacy-ffffff08) 0 1px,transparent 2px 14px),
+    var(--legacy-123f3a);
+}
+body > header::after {
+  content:""; display:block; height:22px;
+  background:repeating-linear-gradient(90deg,var(--legacy-102e2a),var(--legacy-30544a) 21px,var(--legacy-456459) 24px,var(--legacy-122c2a) 27px);
+  /* G-03/H-05：装饰条改细边框 + 渐变，不再用多层硬阴影 */
+  border-bottom:1px solid var(--color-gold);
+}
+main { width:min(800px,94%); margin:auto; padding-bottom:16px }
+@media (max-width: 1100px) {
+  body > .guide-root {
+    width:min(800px,94%); margin:0 auto 16px; min-height:48px;
+    display:flex; justify-content:flex-end;
+  }
+  body > .guide-root .guide-fab { position:static }
+}
+/* 游戏区样式统一用 .shop- 前缀，避免与全站公共导航的 header/footer 冲突 */
+.shop-head, .shop-foot, .meta, .wallet, .row { display:flex; align-items:center; justify-content:space-between }
+.shop-head { color:var(--legacy-ffe4ad); position:relative; padding:20px 0 16px }
+/* 左侧留白与右侧钱袋等宽，去掉“回工坊”后标题仍保持居中 */
+.shop-head::before { content:""; flex:1 1 0; min-width:0 }
+.shop-head h1 { flex:2 1 auto; min-width:0; text-align:center }
+h1,h2,strong,.row b,.primary { font-family:var(--font-display); font-weight:900 }
+h1 { font-size:clamp(23px,5vw,44px); margin:0; letter-spacing:.08em }
+.wallet { flex:1 1 0; min-width:0; font-size:var(--text-sm) }
+main a, dialog a { color:inherit; text-underline-offset:4px }
+.wallet { justify-content:end; gap:4px }
+.wallet b { color:var(--legacy-ffce61); font-size:var(--text-lg) }
+.wallet i {
+  display:block; width:20px; height:20px; border-radius:50%;
+  background:var(--legacy-ffd168); border:1px solid var(--legacy-e49a30);
+}
+.wallet i::after { content:""; display:block; width:6px; height:6px; background:var(--legacy-86491f); margin:4px }
+#ticket, #counter, dialog {
+  background:var(--legacy-fff4d9);
+  border:1px solid rgba(230,180,112,.72); border-radius:var(--radius-lg);
+}
+/* G-03：阴影只留给离屏真实浮层 */
+dialog { box-shadow:var(--shadow-modal) }
+#ticket {
+  position:relative; display:grid; grid-template-columns:minmax(6ch, 0.6fr) 1fr; gap:var(--space-5);
+  padding:16px 32px; align-items:center; margin-bottom:20px;
+  background:linear-gradient(105deg,var(--legacy-f9e0a8),var(--legacy-fff6dd) 34%);
+}
+#ticket::before,#ticket::after {
+  content:""; position:absolute; left:-6px; top:-5px; bottom:-5px;
+  width:13px; border-radius:var(--radius-sm); border-block:1px solid var(--legacy-f1b95e);
+  background:linear-gradient(90deg,var(--legacy-914428),var(--legacy-dc7942),var(--legacy-78391e));
+}
+#ticket::after { left:auto; right:-6px }
+#ticket svg { width:100%; color:var(--legacy-d64e33) }
+.meta { color:var(--legacy-95653b); font-size:var(--text-sm) }
+strong { color:var(--legacy-a03820); font-size:var(--text-lg) }
+main p, dialog p { margin:8px 0; line-height:1.65 }
+#request { font-size:clamp(16px,2vw,19px); font-weight:500 }
+.order-hints {
+  background:var(--color-surface); border:1px solid var(--color-border);
+  border-radius:var(--radius-md); padding:8px clamp(8px,2vw,20px); margin:12px 0;
+}
+.hint-options { display:flex; align-items:center; gap:4px; flex-wrap:wrap }
+.hint-options strong { font-size:var(--text-base); color:var(--color-brand-dark); margin-right:6px }
+.hint-options button {
+  min-height:36px; padding:4px clamp(7px,2vw,18px); font-size:var(--text-sm);
+  border-radius:var(--radius-pill); color:var(--color-brand-dark);
+}
+.hint-options button[aria-pressed=true] { background:var(--color-brand); color:white; font-weight:bold }
+#orderHint { margin:5px 0 0; font-size:var(--text-sm); color:var(--color-ink); line-height:1.6 }
+#counter { padding:4px 24px; background:var(--legacy-fae9c6) }
+.row { gap:12px; padding:16px 0 }
+.row + .row { border-top:1px dashed var(--legacy-d2af76) }
+.row b { font-size:var(--text-lg); min-width:5ch; text-align:center; flex:none; color:var(--legacy-704324) }
+.row b::before { content:attr(data-num); display:block; font-size:var(--text-sm); color:var(--legacy-b24b2e); margin-bottom:4px }
+main button, dialog button { cursor:pointer; font:inherit; color:inherit; border:0; background:none; touch-action:manipulation }
+.shop-card {
+  position:relative; flex:1; min-width:0;
+  background:var(--legacy-fffbeb); border:1px solid rgba(228,199,151,.8);
+  border-radius:var(--radius-md); padding:8px 0 8px;
+  font-size:var(--text-base); font-weight:bold;
+}
+.shop-card svg { display:block; width:clamp(50px,8vh,76px); max-width:90%; margin:0 auto 4px }
+@media(hover:hover) { .shop-card:hover:enabled { transform:translateY(-2px); border-color:var(--legacy-c56337) } }
+#counter .shop-card[aria-pressed=true] {
+  background:var(--legacy-ffedcb); border-color:var(--color-brand); color:var(--color-brand-dark);
+  box-shadow:inset 0 0 0 2px var(--color-brand);
+  opacity:1;
+}
+.shop-card[aria-pressed=true]::after {
+  content:"✓"; position:absolute; right:1px; top:-6px; background:var(--color-brand);
+  text-align:center;
+  border-radius:50%; color:white; font: bold 14px/22px var(--font-sans); width:22px;
+}
+button:disabled { cursor:default }
+.shop-foot { color:var(--legacy-fff0c9); gap:8px; padding:24px 0 8px }
+.primary {
+  flex:none; font-size:var(--text-lg);
+  background:linear-gradient(var(--legacy-d95736),var(--legacy-b83520)); color:var(--legacy-fff7d5);
+  border:1px solid var(--legacy-f2c06f); border-radius:var(--radius-md);
+  padding:var(--space-3) var(--space-8); min-width:12ch; letter-spacing:.06em;
+}
+/* J-03：小掌柜主控件 6 态补齐，悬停不再用 filter:brightness */
+.primary:hover:enabled { border-color:var(--color-gold) }
+.primary:active:enabled { transform:translateY(1px) }
+.primary:focus-visible { outline:2px solid var(--color-gold); outline-offset:3px }
+.primary:disabled { opacity:.55; cursor:not-allowed; filter:none }
+.shop-card:active:enabled { transform:translateY(1px) }
+.shop-card:focus-visible { outline:2px solid var(--color-gold); outline-offset:3px }
+.shop-card:disabled { opacity:.55; cursor:not-allowed }
+.shop-card[aria-busy="true"] { opacity:.7; cursor:progress }
+#save { display:block; color:var(--legacy-ffda87) }
+dialog { width:min(400px,92%); color:var(--legacy-532d1a); text-align:center; padding:24px }
+dialog::backdrop { background:var(--legacy-092823bc) }
+dialog form { position:absolute; top:4px; right:6px }
+dialog form button { font-size:var(--text-xl); width:44px; height:44px }
+h2 { margin:8px auto; font-size:var(--text-xl); color:var(--legacy-ae3521) }
+#stars { color:var(--legacy-df861c); font-size:var(--text-xl) }
+#receipt { font-weight:bold }
+#create { display:block; margin:20px auto; font-size:var(--text-sm); color:var(--legacy-186455) }
+dialog .primary { width:100% }
+/* I-01 / G-03：并入统一断点表 sm=768 */
+@media(max-width:768px) {
+  main { width:94% }
+  .shop-head::before { flex-basis:0 }
+  .wallet { font-size:var(--text-xs); min-width:0 }
+  .wallet { gap:4px }
+  .wallet b { font-size:var(--text-sm) }
+  .wallet i { display:none }
+  h1 { letter-spacing:0 }
+  #ticket { grid-template-columns:minmax(4ch, 0.5fr) 1fr; padding:12px 16px; gap:8px; margin-bottom:16px }
+  .meta { font-size:var(--text-xs) }
+  strong { font-size:var(--text-lg) }
+  #request { font-size:var(--text-sm); line-height:1.5 }
+  #counter { padding:0 8px }
+  .row { padding:12px 0; gap:4px }
+  .row b { min-width:2ch; font-size:var(--text-base); line-height:1.2 }
+  .row b::before { display:none }
+  .shop-card { font-size:clamp(12px,3.5vw,15px) }
+  .shop-card svg { width:46px }
+  .shop-foot { font-size:var(--text-sm); padding-top:16px }
+  .primary { font-size:var(--text-base); padding:12px 16px }
+}
+/* K-07：统一为 reduce 正向写法关闭全部非必要动画 */
+dialog[open], #ticket svg { animation:appear .22s ease-out }
+@keyframes appear { from { opacity:.3; transform:translateY(10px) } }
+@media(prefers-reduced-motion:reduce) {
+  dialog[open], #ticket svg, .primary:active, .shop-card:active { animation:none; transform:none }
+}
+
+/* 小掌柜是深绿底子品牌，全站 .footer 用深褐字（--legacy-7a6f5c），
+   落在深绿底（--legacy-123f3a）上几乎不可读。这里改用暖米色，
+   与页面橙黄卡票的配色一致，对比度约 10:1。 */
+.footer {
+  color: var(--legacy-fae9c6);
+  border-top-color: rgba(250, 233, 198, 0.22);
+}
