@@ -1,10 +1,8 @@
 """Single competition. All reservations share ai_usage_log's immediate transaction."""
-import hashlib
 import logging
 import os
 import time
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 from backend import config
 from backend.db import database
@@ -17,9 +15,6 @@ PERSON = {"image": 1, "chat": 3}
 TOTAL = {"image": 20, "chat": 60}
 SLOTS = {"image": 1, "chat": 2}
 CAP = 4200000
-DIGESTS = frozenset(Path(__file__).with_name("contest_digests.txt").read_text().split())
-
-
 class Denied(Exception):
     pass
 
@@ -31,7 +26,6 @@ def enabled():
 def install():
     with database.transaction(immediate=True) as db:
         db.execute("CREATE TABLE IF NOT EXISTS contest_clock(id INTEGER PRIMARY KEY CHECK(id=1),started INTEGER NOT NULL)")
-        db.execute("CREATE TABLE IF NOT EXISTS contest_members(uid INTEGER PRIMARY KEY,digest TEXT NOT NULL UNIQUE)")
         db.execute("""CREATE TABLE IF NOT EXISTS contest_spend(
             rid TEXT PRIMARY KEY,uid INTEGER NOT NULL,kind TEXT NOT NULL,
             cost INTEGER NOT NULL,created INTEGER NOT NULL)""")
@@ -49,8 +43,7 @@ def window(db):
 
 def snapshot(db, uid):
     active, end = window(db)
-    bound = bool(db.execute("SELECT 1 FROM contest_members WHERE uid=?", (uid,)).fetchone())
-    info = {"bound": bound, "active": active,
+    info = {"bound": True, "active": active,
             "ends_at": datetime.fromtimestamp(end, CN).strftime("%Y-%m-%d %H:%M:%S")}
     spent = db.execute("SELECT COALESCE(SUM(cost),0) FROM contest_spend").fetchone()[0]
     for kind in COST:
@@ -61,29 +54,14 @@ def snapshot(db, uid):
                   db.execute("SELECT 1 FROM contest_stop WHERE kind=?", (kind,)).fetchone())
         key = config.ARK_API_KEY if kind == "image" else config.DEEPSEEK_API_KEY
         info[kind] = max(0, min(PERSON[kind] - mine, TOTAL[kind] - total,
-                                (CAP - spent) // COST[kind])) if active and bound and key and not paused else 0
+                                (CAP - spent) // COST[kind])) if active and key and not paused else 0
     return info
-
-
-def bind(uid, code):
-    digest = hashlib.sha256(code.strip().encode()).hexdigest()
-    with database.transaction(immediate=True) as db:
-        if not window(db)[0]:
-            raise Denied("评委体验尚未开放或已结束。")
-        if digest not in DIGESTS:
-            raise Denied("体验码无效或已被使用。")
-        db.execute("INSERT OR IGNORE INTO contest_members VALUES (?,?)", (uid, digest))
-        if not db.execute("SELECT 1 FROM contest_members WHERE uid=? AND digest=?", (uid,digest)).fetchone():
-            raise Denied("体验码或账号已绑定，不能重复使用。")
-        return snapshot(db, uid)
 
 
 def reserve(db, uid, kind, rid):
     info = snapshot(db, uid)
     if not info["active"]:
         raise Denied("评委体验未开放或已结束。")
-    if not info["bound"]:
-        raise Denied("请先绑定评委体验码。")
     if not info[kind]:
         raise Denied("此功能的体验额度已用完或已暂停。")
     pending = db.execute("""SELECT COUNT(*) FROM contest_spend s

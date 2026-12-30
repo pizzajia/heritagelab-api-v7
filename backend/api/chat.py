@@ -53,27 +53,19 @@ class ChatRequest(BaseModel):
         return value
 
 
-class Redeem(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    code: str
-
-
 @router.get("/contest/status")
 def contest_status(current_user: UserOut = Depends(get_current_user)):
     with database.get_connection() as db:
-        result = ok(contest.snapshot(db, current_user.user_id))
+        state = contest.snapshot(db, current_user.user_id)
+        # Only the current user's last competition generation. No prompts or credentials.
+        last = db.execute("""SELECT a.status,a.generated_image_id,a.error_code FROM contest_spend s
+            JOIN ai_usage_log a ON a.request_id=s.rid AND a.user_id=s.uid
+            WHERE s.uid=? AND s.kind='image' ORDER BY s.rowid DESC LIMIT 1""",
+            (current_user.user_id,)).fetchone()
+        state["last_image"] = dict(last) if last else None
+        result = ok(state)
     result.headers["Cache-Control"] = "no-store"
     return result
-
-
-@router.post("/contest/redeem")
-def redeem(payload: Redeem, current_user: UserOut = Depends(get_current_user)):
-    try:
-        if len(payload.code) > 80:
-            raise contest.Denied("体验码格式不正确。")
-        return ok(contest.bind(current_user.user_id, payload.code))
-    except contest.Denied as exc:
-        return fail(40303, message=str(exc))
 
 
 @router.post("/chat")
