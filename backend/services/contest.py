@@ -29,6 +29,17 @@ def install():
             rid TEXT PRIMARY KEY,uid INTEGER NOT NULL,kind TEXT NOT NULL,
             cost INTEGER NOT NULL,created INTEGER NOT NULL)""")
         db.execute("CREATE TABLE IF NOT EXISTS contest_stop(kind TEXT PRIMARY KEY)")
+        # One-time recovery after the verified URL-mode QA image. Later stops stay intact.
+        db.execute("CREATE TABLE IF NOT EXISTS contest_recovery(rid TEXT PRIMARY KEY)")
+        rid = "7aa3c5cd-2126-46e9-ba92-0ace7278d17d"
+        if db.execute("INSERT OR IGNORE INTO contest_recovery VALUES (?)", (rid,)).rowcount:
+            db.execute("""DELETE FROM contest_stop WHERE kind='image' AND EXISTS (
+                SELECT 1 FROM contest_spend s JOIN ai_usage_log a
+                ON a.request_id=s.rid AND a.user_id=s.uid
+                WHERE s.rid=? AND s.kind='image' AND a.status='success'
+                  AND a.generated_image_id IS NOT NULL
+                  AND s.rowid=(SELECT MAX(rowid) FROM contest_spend WHERE kind='image')
+            )""", (rid,))
         if enabled() and config.ARK_API_KEY and config.DEEPSEEK_API_KEY:
             db.execute("INSERT OR IGNORE INTO contest_clock VALUES (1,?)", (int(time.time()),))
 
@@ -53,14 +64,6 @@ def snapshot(db, uid, used=None):
         total = db.execute("SELECT COUNT(*) FROM contest_spend WHERE kind=?", (kind,)).fetchone()[0]
         paused = (os.getenv("HL_STOP_" + kind.upper()) == "yes" or
                   db.execute("SELECT 1 FROM contest_stop WHERE kind=?", (kind,)).fetchone())
-        if kind == "image" and paused and os.getenv("HL_STOP_IMAGE") != "yes":
-            # One controlled recovery attempt for the owner of the previous QA request.
-            probe = db.execute("""SELECT 1 FROM contest_spend
-                WHERE uid=? AND kind='image' AND rid=?
-                AND rowid=(SELECT MAX(rowid) FROM contest_spend WHERE kind='image')""",
-                (uid, "5aec7cc5-61e5-4ab6-a2f0-c1f685a11576")).fetchone()
-            if probe:
-                paused = False
         key = config.ARK_API_KEY if kind == "image" else config.DEEPSEEK_API_KEY
         label = "生图" if kind == "image" else "问答"
         message = ""

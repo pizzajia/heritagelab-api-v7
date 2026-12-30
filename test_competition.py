@@ -105,6 +105,7 @@ class Budget(unittest.TestCase):
     def test_breaker(self):
         self.reserve(1,status="failed")
         self.reserve(2,status="failed")
+        c.install()
         item=q.get_quota_snapshot(3)["image"]
         self.assertEqual((item["used"],item["remaining"],item["available"]),(0,5,0))
         self.assertIn("暂时停用",item["service_message"])
