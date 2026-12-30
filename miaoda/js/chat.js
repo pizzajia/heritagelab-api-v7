@@ -323,6 +323,10 @@
       setPending(false);
       if (pendingNode && pendingNode.parentNode) pendingNode.remove();
       if (!isOk(resp)) {
+        if (resp.data?.data?.ai_issue) {
+          const draft = $("[data-chat-input]");
+          if (draft && !draft.value) { draft.value = body.message; updateCount(); }
+        }
         handleFailure(resp, body);
         if (Chat.isNetworkFailure(resp)) offerRetry(body);   // 网络/超时重发沿用同一 request_id
         return;

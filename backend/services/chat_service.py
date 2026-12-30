@@ -455,7 +455,7 @@ def answer(user_id, message, session_id="", db_path=None, client=None,
         return replay
 
     from backend.services import personal
-    key = personal.load(user_id, "deepseek", db_path)
+    key = personal.resolve(user_id, "chat", db_path)
     if not key and not deepseek_client.is_configured():
         # 未配置密钥：不建会话、不扣额度、不调用上游
         raise deepseek_client.UpstreamError(deepseek_client.describe_missing_config())

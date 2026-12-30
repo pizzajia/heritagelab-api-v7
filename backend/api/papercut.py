@@ -118,7 +118,7 @@ def delete_draft(draft_id: str, user: UserOut = Depends(get_current_user)):
 
 def analyze_vision(raw, filename, mime, user_id, request_id):
     normalized = imaging.load_and_normalize(raw, filename, mime)
-    key = personal.load(user_id,"ark")
+    key = personal.resolve(user_id,"vision")
     reservation = quota_service.reserve_quota(
         user_id, "chat", request_id, provider="personal_ark" if key else "volcengine_ark",
         model=papercut_vision.model_name())

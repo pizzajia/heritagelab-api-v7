@@ -168,6 +168,7 @@
       const payload = await response.json();
       if (token !== generation) return;
       if (payload.code !== 0) {
+        window.HLAccount?.billing(payload);
         status.textContent = payload.message || "生成失败，请重试。";
         return;
       }

@@ -112,6 +112,9 @@
             <div class="hl-actions"></div><p role="status"></p>`;
           const info = section.querySelector("small");
           info.textContent = item ? (item.enabled ? "个人密钥" : "免费体验") + " · ••••" + item.suffix : "免费体验";
+          const models = data.models || {};
+          const names = provider === "ark" ? [models.image, models.vision || "视觉模型未配置"] : [models.chat];
+          if (models.chat) info.textContent += " · " + names.join(" / ");
           const input = section.querySelector("input");
           const status = section.querySelector("p");
           const actions = section.querySelector(".hl-actions");
@@ -127,8 +130,8 @@
               actions.querySelectorAll("button").forEach(b => b.disabled = true);
               status.textContent = "处理中…";
               try {
-                await request("key",{provider,action,key});
-                if (action === "test") status.textContent = "模型列表访问成功，具体模型权限以实际调用为准。";
+                const result = await request("key",{provider,action,key});
+                if (["test","check"].includes(action)) status.textContent = result.message;
                 else {
                   input.value = "";
                   await display();
@@ -140,6 +143,7 @@
             };
           }
           add("测试连接","test");
+          if (item?.enabled) add(provider === "ark" ? "检测服务" : "查询余额","check");
           add(item ? "更换并启用" : "保存并启用","save");
           if (item) {
             add(item.enabled ? "切换免费体验" : "启用个人密钥",item.enabled ? "disable" : "enable");
@@ -151,5 +155,58 @@
     }
     display();
   }
-  window.HLAccount = {open,setup};
+  const recharge = {
+    deepseek: "https://platform.deepseek.com/top_up",
+    ark: "https://console.volcengine.com/finance/fund/recharge"
+  };
+  let activeDialog;
+  function billing(payload) {
+    const issue = payload?.data?.ai_issue;
+    if (issue?.kind !== "balance" || activeDialog?.open ||
+        !Object.hasOwn(recharge, issue.provider)) return;
+    const provider = issue.provider;
+    const url = recharge[provider];
+    const dialog = activeDialog = document.createElement("dialog");
+    dialog.className = "hl-account";
+    dialog.innerHTML = `<header><h2>个人账户余额不足</h2><button type="button">关闭</button></header>
+      <div class="hl-content"><section><strong></strong>
+      <p>请使用密钥所属账号充值。若浏览器拦截了新窗口，可点击下方链接。保留此页，返回后可继续创作。</p>
+      <div class="hl-actions"><a target="_blank" rel="noopener noreferrer">前往官方充值</a>
+      <button class="hl-primary">重新检测</button></div><p role="status"></p></section></div>`;
+    dialog.querySelector("strong").textContent = provider === "ark" ? "火山方舟" : "DeepSeek";
+    dialog.querySelector("a").href = url;
+    dialog.querySelector("button").onclick = () => dialog.close();
+    const button = dialog.querySelector(".hl-primary");
+    const status = dialog.querySelector("[role=status]");
+    async function check() {
+      if (!dialog.open || document.hidden || button.disabled) return;
+      button.disabled = true;
+      status.textContent = "正在检测…";
+      try {
+        const result = await request("key",{provider,action:"check"});
+        status.textContent = result.message + " 关闭提示后可再次提交，系统不会自动扣费重试。";
+      } catch (e) { status.textContent = e.message; }
+      finally { button.disabled = false; }
+    }
+    button.onclick = check;
+    const returned = () => {
+      if (!document.hidden) {
+        window.removeEventListener("focus",returned);
+        document.removeEventListener("visibilitychange",returned);
+        check();
+      }
+    };
+    dialog.onclose = () => {
+      window.removeEventListener("focus",returned);
+      document.removeEventListener("visibilitychange",returned);
+      dialog.remove();
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+    window.addEventListener("focus",returned);
+    document.addEventListener("visibilitychange",returned);
+    window.open(url,"_blank","noopener,noreferrer");
+  }
+
+  window.HLAccount = {open,setup,billing};
 })();

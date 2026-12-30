@@ -63,6 +63,12 @@ def fail(error_code: int,
     if error.code == INTERNAL_ERROR_CODE:
         return _internal_error()
 
+    from backend.services.ai_gateway import state, MESSAGES
+    issue = state.get()
+    if issue:
+        data = dict(data or {}, ai_issue=dict(issue))
+        label = "DeepSeek" if issue["provider"] == "deepseek" else "火山方舟"
+        message = label + " · " + MESSAGES[issue["kind"]] + " 未使用平台免费额度。"
     # 普通业务错误：允许自定义中文提示，也允许携带业务数据
     return JSONResponse(
         status_code=error.http_status,

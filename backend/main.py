@@ -129,6 +129,8 @@ app = FastAPI(
 # 连接稳定性修复（S8.2）：先读取小型 JSON 请求体再交给应用，
 # 避免“接口不读请求体 + 认证直接返回 401”时 uvicorn 带着未读数据关连接，
 # 导致客户端偶发 WinError 10053 / 10054。详见 backend/middlewares/request_body.py。
+from backend.services.ai_gateway import Scope
+app.add_middleware(Scope)
 app.add_middleware(DrainJSONBodyMiddleware)
 # S12.4：所有 /api/admin 响应（成功与失败）统一禁缓存并加 nosniff
 app.add_middleware(AdminNoCacheMiddleware)

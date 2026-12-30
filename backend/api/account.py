@@ -2,7 +2,8 @@ import hmac
 import os
 import secrets
 import time
-import http.client
+from http.client import HTTPException
+from backend.services import ai_gateway
 from typing import Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, SecretStr
@@ -106,13 +107,13 @@ def account(user=Depends(get_current_user)):
         phone = db.execute("SELECT masked FROM account_phone WHERE uid=?", (user.user_id,)).fetchone()
         keys = {r[0]:{"suffix":r[1],"enabled":bool(r[2])} for r in db.execute(
             "SELECT provider,suffix,enabled FROM account_keys WHERE uid=?", (user.user_id,))}
-    response = ok({"phone":phone[0] if phone else None,"keys":keys,"sms":sms_ready()})
+    response = ok({"phone":phone[0] if phone else None,"models":ai_gateway.models(),"keys":keys,"sms":sms_ready()})
     response.headers["Cache-Control"] = "no-store"
     return response
 
 class KeyAction(BaseModel):
     provider: Literal["deepseek","ark"]
-    action: Literal["save","test","disable","enable","delete"]
+    action: Literal["save","test","disable","enable","delete","check"]
     key: SecretStr = SecretStr("")
 
 @router.post("/key")
@@ -122,22 +123,20 @@ def update(p: KeyAction, user=Depends(get_current_user)):
     if p.action in ("save","test"):
         if not (12 <= len(key) <= 512 and key.isascii() and key.isprintable() and " " not in key):
             return fail(40001,message="请填写完整的 API Key。")
-    if p.action == "test":
+    if p.action in ("test", "check"):
         if not checks.allow(str(uid)):
             return fail(42901)
-        host, path = (("api.deepseek.com","/models") if provider=="deepseek" else
-                      ("ark.cn-beijing.volces.com","/api/v3/models"))
-        conn = http.client.HTTPSConnection(host,timeout=6)
+        if p.action == "check":
+            key = personal.load(uid, provider)
+            if not key:
+                return fail(40001, message="请先启用个人密钥。")
         try:
-            conn.request("GET",path,headers={"Authorization":"Bearer "+key})
-            status = conn.getresponse().status
-        except OSError:
-            status = 0
-        finally:
-            conn.close()
-        if status != 200:
-            return fail(40001,message="无法访问模型列表，请检查密钥、权限或网络。")
-        return ok({"tested":True})
+            result = ai_gateway.probe(provider, key)
+        except (ValueError, OSError, AttributeError, TypeError, HTTPException):
+            return fail(50201, message="无法确认服务状态，请稍后重试。")
+        response = ok(dict(result, tested=True))
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
     with database.transaction(immediate=True) as db:
         if p.action == "save":
             db.execute("INSERT OR REPLACE INTO account_keys VALUES (?,?,?,?,1)",

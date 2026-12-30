@@ -35,6 +35,28 @@ with TestClient(app,base_url='https://testserver') as c,patch.object(personal,'s
     assert key not in response.text and '7890' in response.text,response.text
     assert key.encode() not in config.DB_PATH.read_bytes()
     assert c.get('/api/ai/quota').json()['data']['chat']['personal']
+    from backend.services import ai_gateway as gateway
+    from urllib.error import HTTPError
+    import io,json
+    assert gateway.classify("ark",403,"OperationDenied.ServiceNotOpen")=="permission"
+    assert gateway.classify("deepseek",401,"")=="auth"
+    assert gateway.classify("ark",429,"")=="rate"
+    assert gateway.classify("ark",503,"")=="service"
+    with patch.object(gateway,"build_opener") as opener:
+        conn=opener.return_value
+        conn.open.return_value=io.BytesIO(b'{"is_available":true,"balance_infos":[{"currency":"CNY","total_balance":"8.01"}]}')
+        assert "8.01" in post("key",provider="deepseek",action="check")["message"]
+        for route,payload,status,code,kind in [
+            ("chat",{"message":"剪纸是什么"},402,"","balance"),
+            ("generate-image",{"prompt":"传统红色花卉剪纸纹样"},403,"OperationDenied.ServiceOverdue","balance"),
+            ("auth/key",{"provider":"ark","action":"check"},403,"OperationDenied.ServiceNotOpen","permission")]:
+            raw=json.dumps({"error":{"code":code,"message":key}}).encode()
+            conn.open.side_effect=HTTPError("https://example.invalid",status,"",{},io.BytesIO(raw))
+            r=c.post("/api/"+route,json=payload)
+            assert key not in r.text
+            assert r.json()["data"] and r.json()["data"]["ai_issue"]["kind"]==kind,r.text
+        assert q.get_quota_snapshot(uid)["chat"]["used"]==0
+        assert q.get_quota_snapshot(uid)["image"]["used"]==0
     def fake(*args,**kwargs):
         assert kwargs['api_key']==key
         return '剪纸是一种民间艺术。'

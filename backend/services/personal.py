@@ -76,9 +76,7 @@ def send_sms(phone, code):
     if result.body.code != "OK":
         raise RuntimeError("SMS failed")
 
-def secure_open(request, timeout):
-    from urllib.request import build_opener, HTTPRedirectHandler
-    class NoRedirect(HTTPRedirectHandler):
-        def redirect_request(self, *args, **kwargs):
-            return None
-    return build_opener(NoRedirect).open(request, timeout=timeout)
+from backend.services.ai_gateway import ROUTES, secure_open
+
+def resolve(uid, module, db_path=None):
+    return load(uid, ROUTES[module], db_path)

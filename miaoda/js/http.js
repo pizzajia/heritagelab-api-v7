@@ -103,6 +103,7 @@
       return { ok: false, status: response.status, code: null, message: "响应格式异常，结果未知。",
         networkError: false, parseError: true, resultUnknown: isWrite && config.unknownOnError !== false, data: null };
     }
+    if (body.code && body.data?.ai_issue) window.HLAccount?.billing(body);
     var code = Number.isInteger(body.code) ? body.code : null;
     return {
       ok: response.status >= 200 && response.status < 300 && code === 0,

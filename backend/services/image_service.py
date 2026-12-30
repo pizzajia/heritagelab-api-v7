@@ -309,7 +309,7 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
 
     # 未配置密钥：不预留额度、不调用上游、不生成占位图
     from backend.services import personal
-    key = personal.load(user_id, "ark", db_path)
+    key = personal.resolve(user_id, "image", db_path)
     if not key and not seedream_client.is_configured():
         raise seedream_client.NotConfigured(seedream_client.describe_missing_config())
 
