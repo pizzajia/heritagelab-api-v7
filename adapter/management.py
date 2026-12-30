@@ -10,7 +10,8 @@ from starlette.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parents[1] / "frontend"
 SITE = "https://app-gso836vbggsh.miaoda.online"
-SHARED = {"favicon.ico", "favicon.svg"}
+SHARED = {"favicon.ico", "favicon.svg", "assets/ui/cloud.svg",
+          "assets/ui/lacquer.svg", "assets/ui/loom.svg"}
 SHARED.update("css/" + n + ".css" for n in ("tokens", "heritage-states", "exhibition", "guide"))
 SHARED.update("js/" + n + ".js" for n in (
     "runtime-config", "dom-utils", "routes", "site-meta", "icons", "illustrations",

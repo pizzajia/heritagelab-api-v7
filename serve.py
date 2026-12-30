@@ -28,21 +28,9 @@ def main():
         for k in ("DEEPSEEK_API_KEY","ARK_API_KEY"):os.environ.pop(k,None)
     if not local:
         os.environ["HL_PUBLIC_COVER_ORIGIN"]="https://heritagelab-api-v7-production.up.railway.app"
-    first_admin=os.environ.pop("HL_FIRST_ADMIN", "")
+    os.environ.pop("HL_FIRST_ADMIN", None)
     base=[sys.executable,"-B"]
     subprocess.run(base+["init_public_data.py","--db",str(root/"data/app.db")],check=True)
-    if first_admin and not local:
-        from backend.db.bootstrap_admin import run_bootstrap
-        from backend.db import database
-        with database.get_connection() as db:
-            existing = db.execute("SELECT 1 FROM user WHERE role='admin' LIMIT 1").fetchone()
-        if not existing:
-            username, _, password = first_admin.partition(":")
-            if len(password) >= 24 and username:
-                result = run_bootstrap(input_fn=lambda _:username, getpass_fn=lambda _:password)
-                print("Admin bootstrap status", result)
-            password = None
-        first_admin = None
     cmd=base+["-m","uvicorn"]
     procs=[]
     def stop(*args):raise SystemExit(0)
