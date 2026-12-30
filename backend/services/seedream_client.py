@@ -194,7 +194,7 @@ def build_request(prompt, size, model=None, response_format=None, watermark=None
     # Flash 的单图接口即便传 disabled 也拒绝组图参数 (HTTP 400 InvalidParameter)。
     # 不发送组图字段或工具，保持单图默认行为。
     if "png" in spec["output_formats"]:
-        body["output_format"] = "png"
+        body["output_format"] = "jpeg" if fmt == "url" and "jpeg" in spec["output_formats"] else "png"
     return body
 
 

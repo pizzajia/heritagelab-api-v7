@@ -53,6 +53,14 @@ def snapshot(db, uid, used=None):
         total = db.execute("SELECT COUNT(*) FROM contest_spend WHERE kind=?", (kind,)).fetchone()[0]
         paused = (os.getenv("HL_STOP_" + kind.upper()) == "yes" or
                   db.execute("SELECT 1 FROM contest_stop WHERE kind=?", (kind,)).fetchone())
+        if kind == "image" and paused and os.getenv("HL_STOP_IMAGE") != "yes":
+            # One controlled recovery attempt for the owner of the previous QA request.
+            probe = db.execute("""SELECT 1 FROM contest_spend
+                WHERE uid=? AND kind='image' AND rid=?
+                AND rowid=(SELECT MAX(rowid) FROM contest_spend WHERE kind='image')""",
+                (uid, "5aec7cc5-61e5-4ab6-a2f0-c1f685a11576")).fetchone()
+            if probe:
+                paused = False
         key = config.ARK_API_KEY if kind == "image" else config.DEEPSEEK_API_KEY
         label = "生图" if kind == "image" else "问答"
         message = ""

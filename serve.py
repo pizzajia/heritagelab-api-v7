@@ -23,7 +23,7 @@ def main():
                       DEEPSEEK_MODEL="deepseek-flash", DEEPSEEK_BASE_URL="https://api.deepseek.com",
                       ARK_IMAGE_MODEL="doubao-seedream-5-0-flash-260915",
                       ARK_BASE_URL="https://ark.cn-beijing.volces.com/api/v3",
-                      ARK_IMAGE_RESPONSE_FORMAT="b64_json", ARK_PAPERCUT_VISION_MODEL="")
+                      ARK_IMAGE_RESPONSE_FORMAT="url", ARK_PAPERCUT_VISION_MODEL="")
     if os.getenv("HL_ENABLE_REAL_AI")!="yes":
         for k in ("DEEPSEEK_API_KEY","ARK_API_KEY"):os.environ.pop(k,None)
     base=[sys.executable,"-B"]

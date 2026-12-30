@@ -381,7 +381,8 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
                   "model_or_endpoint": "模型或接入点当前不可用。",
                   "request_parameter": "模型未接受生图参数，请联系管理员。"}
         raise ImageUpstreamFailed(notice.get(category, "图片生成失败，请联系管理员核查"), reason=category)
-    except Exception:
+    except Exception as exc:
+        logger.warning("Image response error rid=%s type=%s", rid, type(exc).__name__)
         # 未知异常同样无法确认上游是否已生成，按 unknown 保守处理
         quota_service.finish_quota(user_id, rid, "unknown", db_path=db_path, moment=moment)
         raise ImageUnknown("图片生成结果待核实，本次已占用额度，请勿重复提交")

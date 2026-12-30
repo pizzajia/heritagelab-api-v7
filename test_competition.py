@@ -135,6 +135,13 @@ class Budget(unittest.TestCase):
         self.reserve(2,"chat",status=None)
         with self.assertRaises(c.Denied):self.reserve(3,"chat")
 
+    def test_url_image(self):
+        from backend.services import image_storage
+        body=sc.build_request("test","2048x2048",response_format="url")
+        self.assertEqual((body["response_format"],body["output_format"]),("url","jpeg"))
+        with self.assertRaises(image_storage.StorageError):
+            image_storage.fetch_image_url("http://localhost/img")
+
     def test_payload(self):
         data=sc.build_request("团花","2048x2048")
         self.assertNotIn("sequential_image_generation",data)

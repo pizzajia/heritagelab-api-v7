@@ -210,7 +210,10 @@ def fetch_image_url(url, timeout=30):
     text = (url or "").strip()
     if not text:
         raise StorageError("上游没有返回图片地址", reason="decode")
-    _check_public_url(text)
+    try:
+        _check_public_url(text)
+    except (ValueError, OSError) as exc:
+        raise StorageError("Invalid image URL", reason="io") from exc
     opener = urllib.request.build_opener(_SafeRedirectHandler)
     request = urllib.request.Request(text, method="GET", headers={
         "Accept": "image/png,image/jpeg,image/webp,*/*;q=0.8",
