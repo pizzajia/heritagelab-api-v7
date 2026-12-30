@@ -134,7 +134,7 @@ async def proxy(rest: str, request: Request):
     headers = _fwd_headers(request, token)
     method = request.method
 
-    is_auth = method == "POST" and rest in ("auth/login", "auth/register")
+    is_auth = method == "POST" and rest in ("auth/login", "auth/register", "auth/phone")
 
     if is_auth:
         # 短 JSON：缓冲后注入 data.token（唯一的响应改写场景）
@@ -199,3 +199,10 @@ async def proxy(rest: str, request: Request):
 
     return StreamingResponse(gen(), status_code=r.status, headers=out_headers,
                              media_type=out_headers.get("content-type"))
+# Serve the same public build on Railway without exposing the admin frontend.
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+public = Path(__file__).resolve().parents[1] / "dist" / "public"
+if public.is_dir():
+    ORIGINS.append("https://heritagelab-api-v7-production.up.railway.app")
+    app.mount("/", StaticFiles(directory=str(public), html=True), name="public")

@@ -16,7 +16,7 @@
   justify-content: space-between;
   padding: 0 1.5rem;
   height: 60px;
-  font: 400 1rem/1.7 "PingFang SC", "Microsoft YaHei", "Noto Serif SC", "Songti SC", serif;
+  font: 400 1rem/1.7 var(--font-sans);
   background: var(--zhusha, var(--color-brand));
   color: var(--color-white);
 }

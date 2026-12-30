@@ -308,7 +308,9 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
     _check_bound(rid, user_id, digest)
 
     # 未配置密钥：不预留额度、不调用上游、不生成占位图
-    if not seedream_client.is_configured():
+    from backend.services import personal
+    key = personal.load(user_id, "ark", db_path)
+    if not key and not seedream_client.is_configured():
         raise seedream_client.NotConfigured(seedream_client.describe_missing_config())
 
     model = config.ARK_IMAGE_MODEL
@@ -328,7 +330,7 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
 
     reservation = quota_service.reserve_quota(
         user_id, "image", rid, db_path=db_path, moment=moment,
-        provider="volcengine_ark", model=model)
+        provider="personal_ark" if key else "volcengine_ark", model=model)
     if not reservation.get("should_call", False):
         row = _existing_usage(user_id, rid, db_path)
         status = row["status"] if row is not None else reservation.get("status")
@@ -343,7 +345,10 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
 
     _remember(rid, user_id, digest)
 
+    from functools import partial
     caller = client or seedream_client.generate
+    if key:
+        caller = partial(caller, api_key=key, base_url="https://ark.cn-beijing.volces.com/api/v3")
     try:
         result = caller(final_text, size)
     except seedream_client.NotConfigured:
@@ -367,6 +372,8 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
         if exc.sensitive:
             raise ImageRejected("创作描述或生成结果未通过内容审核，本次未消耗额度")
         category = exc.diagnostic()["category"]
+        if key and category in ("auth","account_overdue","permission_or_access"):
+            raise ImageUpstreamFailed("请检查个人火山方舟密钥、余额及模型权限，未扣免费额度。")
         if category in ("auth", "account_overdue", "permission_or_access"):
             from backend.services import contest
             contest.pause("image")

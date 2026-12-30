@@ -301,6 +301,7 @@
   /* ---------- 导航渲染 ---------- */
 
   function quotaLine(label, item) {
+    if (item && item.personal) return label + " · 个人密钥";
     if (!item || typeof item.remaining !== "number" || typeof item.limit !== "number") {
       return label + "暂不可用";
     }
@@ -360,6 +361,13 @@
       myWorks.href = sitePage("my-works.html");
       myWorks.className = "nav-link";
       myWorks.textContent = "我的作品";
+      var settings = el("button", "link-btn", "账号与 API Key");
+      settings.type = "button";
+      settings.addEventListener("click", function () {
+        details.open = false;
+        window.HLAccount.open();
+      });
+      actions.appendChild(settings);
       actions.appendChild(myWorks);
       var upload = document.createElement("a");
       upload.href = sitePage("upload.html");
@@ -569,7 +577,10 @@
       card.setAttribute("data-feature", pair[0]);
       card.appendChild(el("p", "quota-card-title", pair[1]));
       var item = state.quota ? state.quota[pair[0]] : null;
-      if (item) {
+      if (item && item.personal) {
+        card.appendChild(el("p", "quota-card-value", "个人 API Key"));
+        card.appendChild(el("p", "quota-card-note", "由服务商计费，免费额度保留"));
+      } else if (item) {
         card.appendChild(el("p", "quota-card-value",
           "剩余 " + item.remaining + " / " + item.limit + " 次"));
         card.appendChild(el("p", "quota-card-note", "今日已用 " + item.used + " 次"));

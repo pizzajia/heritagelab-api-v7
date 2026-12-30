@@ -315,6 +315,7 @@
   function quotaGate(feature) {
     var item = state.quota ? state.quota[feature] : null;
     if (!item) return { blocked: false, message: "", exhausted: false, suspended: false, balance: null };
+    if (item.personal) return {blocked:false, message:"", exhausted:false, suspended:false, balance:null};
     var limit = typeof item.limit === "number" ? item.limit : null;
     var used = typeof item.used === "number" ? item.used : null;
     var remaining = typeof item.remaining === "number" ? item.remaining : null;
@@ -338,6 +339,7 @@
   }
 
   function quotaLine(label, item) {
+    if (item && item.personal) return label + " · 个人密钥";
     if (!item) return label + "暂不可用";
     var balance = quotaBalance(item);
     if (balance == null || typeof item.limit !== "number") return label + "暂不可用";
@@ -376,7 +378,7 @@
       if (state.quota) {
         quotaBox.appendChild(el("p", "quota-line", quotaLine("问答", state.quota.chat)));
         quotaBox.appendChild(el("p", "quota-line", quotaLine("生图", state.quota.image)));
-        quotaBox.appendChild(el("p", "quota-note", "今日每账号 3 次问答、1 次生图"));
+        quotaBox.appendChild(el("p", "quota-note", "免费额度按北京时间每日重置"));
       } else {
         quotaBox.appendChild(el("p", "quota-line quota-error",
           state.quotaError || "额度暂不可用。"));
@@ -396,6 +398,13 @@
       myWorks.href = sitePage("my-works.html");
       myWorks.className = "nav-link";
       myWorks.textContent = "我的作品";
+      var settings = el("button", "link-btn", "账号与 API Key");
+      settings.type = "button";
+      settings.addEventListener("click", function () {
+        details.open = false;
+        window.HLAccount.open();
+      });
+      actions.appendChild(settings);
       actions.appendChild(myWorks);
       var upload = document.createElement("a");
       upload.href = sitePage("upload.html");
@@ -605,7 +614,10 @@
       card.setAttribute("data-feature", pair[0]);
       card.appendChild(el("p", "quota-card-title", pair[1]));
       var item = state.quota ? state.quota[pair[0]] : null;
-      if (item) {
+      if (item && item.personal) {
+        card.appendChild(el("p", "quota-card-value", "个人 API Key"));
+        card.appendChild(el("p", "quota-card-note", "由服务商计费，免费额度保留"));
+      } else if (item) {
         var balance = quotaBalance(item);
         var limitText = typeof item.limit === "number" ? " / " + item.limit : "";
         card.appendChild(el("p", "quota-card-value",
@@ -630,7 +642,7 @@
       wrap.appendChild(card);
     });
     panel.appendChild(wrap);
-    panel.appendChild(el("p", "quota-note", "今日每账号 3 次问答、1 次生图。"));
+    panel.appendChild(el("p", "quota-note", "免费额度按北京时间每日重置。"));
     // 问答、图片创作、上传页已有真实功能，不再显示额外提示
     var page = document.body.getAttribute("data-require-login") || "";
     if (page !== "chat" && page !== "image" && page !== "upload" && page !== "submission") {

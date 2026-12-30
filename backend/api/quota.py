@@ -32,4 +32,7 @@ def get_quota_limits() -> JSONResponse:
 def get_quota(current_user: UserOut = Depends(get_current_user)) -> JSONResponse:
     """返回当前登录用户当天的问答与生图额度。"""
     data = quota_service.get_quota_snapshot(current_user.user_id)
+    from backend.services import personal
+    for kind, provider in (("chat","deepseek"),("image","ark")):
+        data[kind]["personal"] = personal.active(current_user.user_id, provider)
     return ok(data)

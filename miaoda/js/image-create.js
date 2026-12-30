@@ -169,7 +169,7 @@
           markChips($("[data-aspect-group]"), value);
           compose();
         });
-      if (state.options.configured === false) {
+      if (state.options.configured === false && !window.HeritageAuth?.getState().quota?.image?.personal) {
         showError("[data-image-error]",
           "AI 图片创作服务尚未开放，请稍后再试；当前不会消耗额度。");
       }
@@ -930,7 +930,7 @@
       showError("[data-image-error]", problem);
       return;
     }
-    if (state.options && state.options.configured === false) {
+    if (state.options && state.options.configured === false && !window.HeritageAuth?.getState().quota?.image?.personal) {
       showError("[data-image-error]",
         "AI 图片创作服务尚未开放，请稍后再试；当前不会消耗额度。");
       return;
@@ -997,6 +997,11 @@
     var image = auth && auth.quota ? auth.quota.image : null;
     var line = $("[data-image-quota]");
     var inline = $("[data-image-quota-inline]");
+    if (image && image.personal) {
+      if (line) { line.hidden = false; line.textContent = "个人火山方舟密钥 · 由服务商计费"; }
+      if (inline) inline.textContent = "个人密钥";
+      return;
+    }
     if (image && (typeof image.remaining === "number" || typeof image.limit === "number")) {
       var gate = (window.HeritageAuth && HeritageAuth.quotaGate) ? HeritageAuth.quotaGate("image") : null;
       var balance = gate && gate.balance != null ? gate.balance : image.remaining;

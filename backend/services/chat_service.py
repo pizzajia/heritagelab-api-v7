@@ -454,7 +454,9 @@ def answer(user_id, message, session_id="", db_path=None, client=None,
         }
         return replay
 
-    if not deepseek_client.is_configured():
+    from backend.services import personal
+    key = personal.load(user_id, "deepseek", db_path)
+    if not key and not deepseek_client.is_configured():
         # 未配置密钥：不建会话、不扣额度、不调用上游
         raise deepseek_client.UpstreamError(deepseek_client.describe_missing_config())
 
@@ -468,13 +470,16 @@ def answer(user_id, message, session_id="", db_path=None, client=None,
     messages = contest.compact(build_messages(history, context, question))
     reservation = quota_service.reserve_quota(
         user_id, "chat", rid, db_path=db_path, moment=moment,
-        provider="deepseek", model=config_model())
+        provider="personal_deepseek" if key else "deepseek", model=config_model())
     if not reservation.get("should_call", False):
         # 同一个 request_id 已经预留过：不重复调用、不重复扣减
         raise ChatBusyError("这次提问已提交，请勿重复发送")
 
     # 名额已预留，调用上游；会话改为“上游成功后再建”，避免失败/超时留下空会话
+    from functools import partial
     caller = client or deepseek_client.chat_completions
+    if key:
+        caller = partial(caller, api_key=key, base_url="https://api.deepseek.com")
     try:
         reply = caller(messages)
     except deepseek_client.UpstreamTimeout:

@@ -110,12 +110,17 @@ def chat_completions(messages, api_key=None, base_url=None, model=None,
 
     seconds = config.AI_TIMEOUT_SECONDS if timeout is None else timeout
     try:
-        with urllib.request.urlopen(request, timeout=seconds) as response:
+        if api_key is not None:
+            from backend.services.personal import secure_open
+            opener = secure_open
+        else:
+            opener = urllib.request.urlopen
+        with opener(request, timeout=seconds) as response:
             raw = response.read().decode("utf-8", "replace")
     except (socket.timeout, TimeoutError):
         raise UpstreamTimeout("上游调用超时")
     except urllib.error.HTTPError as exc:
-        if exc.code in (401, 402, 403):
+        if api_key is None and exc.code in (401, 402, 403):
             from backend.services import contest
             contest.pause("chat")
         # 只保留状态码，不把上游错误正文写进日志或响应

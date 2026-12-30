@@ -10,5 +10,8 @@ COPY backend backend
 COPY frontend frontend
 COPY data data
 COPY adapter adapter
+COPY miaoda miaoda
+COPY build_public.py ./
+RUN python build_public.py
 COPY init_public_data.py serve.py ./
 CMD ["python","serve.py"]

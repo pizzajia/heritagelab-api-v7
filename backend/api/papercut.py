@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from backend.middlewares.auth import get_current_user
 from backend.models.schemas import UserOut
 from backend.services import papercut_art, papercut_references
-from backend.services import papercut_drafts, papercut_local_ai, papercut_segmentation, papercut_vision, quota_service
+from backend.services import personal, papercut_drafts, papercut_local_ai, papercut_segmentation, papercut_vision, quota_service
 from backend.utils.rate_limiter import SlidingWindowLimiter
 from backend.utils.response import fail, ok
 from prototype.papercut import imaging, pipeline, render
@@ -73,7 +73,7 @@ def generate(raw, filename, mime, difficulty, method, threshold, vision=None, se
 
 @router.get("/options")
 def get_options(user: UserOut = Depends(get_current_user)):
-    return ok({"vision_available": papercut_vision.available(), "local_available": True,
+    return ok({"vision_available": papercut_vision.available(personal.active(user.user_id,"ark")), "local_available": True,
                "local_ai_available": papercut_local_ai.available()})
 
 
@@ -118,13 +118,14 @@ def delete_draft(draft_id: str, user: UserOut = Depends(get_current_user)):
 
 def analyze_vision(raw, filename, mime, user_id, request_id):
     normalized = imaging.load_and_normalize(raw, filename, mime)
+    key = personal.load(user_id,"ark")
     reservation = quota_service.reserve_quota(
-        user_id, "chat", request_id, provider="volcengine_ark",
+        user_id, "chat", request_id, provider="personal_ark" if key else "volcengine_ark",
         model=papercut_vision.model_name())
     if not reservation.get("should_call"):
         raise papercut_vision.VisionError("该分析请求已提交，请勿重复请求")
     try:
-        vision = papercut_vision.analyze(normalized["image"])
+        vision = papercut_vision.analyze(normalized["image"], api_key=key)
     except papercut_vision.VisionTimeout:
         quota_service.finish_quota(user_id, request_id, "timeout", error_code=50401)
         raise
@@ -193,7 +194,7 @@ async def generate_papercut(
         try:
             vision = None
             if use_vision:
-                if not papercut_vision.available():
+                if not papercut_vision.available(personal.active(user.user_id,"ark")):
                     return fail(40302, message="视觉分析尚未配置，请使用本地模式")
                 try:
                     request_id = str(uuid.UUID(request_id))

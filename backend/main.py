@@ -88,6 +88,8 @@ async def lifespan(app: FastAPI):
     """
     try:
         init_db()
+        from backend.services import personal
+        personal.install()
         from backend.services import contest
         contest.install()
         print("[数据库] 初始化完成：" + str(config.DB_PATH))
@@ -138,6 +140,8 @@ app.add_middleware(SanitizedExceptionMiddleware)
 app.include_router(health_router)
 app.include_router(heritage_router)
 # 认证接口必须在根路径静态挂载之前注册，否则 /api/auth/* 会被静态文件匹配走
+from backend.api.account import router as account_router
+app.include_router(account_router)
 app.include_router(auth_router)
 # 额度查询接口（需要登录），同样必须在静态挂载之前注册
 app.include_router(quota_router)
@@ -193,6 +197,8 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     - /api/auth/login   ：40001（参数缺失或类型错误）
     - 其它接口保持 FastAPI 默认的 422 结构，避免影响非遗接口的前端判断
     """
+    if request.url.path in ("/api/auth/key","/api/auth/phone","/api/auth/sms"):
+        return fail(40001, message="请检查手机号、验证码或密钥格式。")
     message = safe_error_messages(exc)[0]
     if request.url.path == "/api/auth/register":
         return fail(40104, message=message)

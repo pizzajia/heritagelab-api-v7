@@ -345,7 +345,12 @@ def generate(prompt, size, model=None, timeout=None, api_key=None, base_url=None
 
     seconds = config.ARK_IMAGE_TIMEOUT_SECONDS if timeout is None else timeout
     try:
-        with urllib.request.urlopen(request, timeout=seconds) as response:
+        if api_key is not None:
+            from backend.services.personal import secure_open
+            opener = secure_open
+        else:
+            opener = urllib.request.urlopen
+        with opener(request, timeout=seconds) as response:
             raw = response.read().decode("utf-8", "replace")
     except (socket.timeout, TimeoutError):
         raise UpstreamTimeout()

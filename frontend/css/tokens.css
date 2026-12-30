@@ -96,9 +96,9 @@
   --line-height-base: 1.7;
 
   /* ---- 7. 字体栈（I-04） ---- */
-  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
-  --font-display: "STKaiti", "KaiTi", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "Microsoft YaHei", "微软雅黑", "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-serif: var(--font-sans);
+  --font-display: var(--font-sans);
 
   /* ---- 8. 层级与浮层 ---- */
   --z-base: 0;
@@ -439,4 +439,8 @@ h1, h2, h3, .state-title, .hero-title, .submit-lead, .state-text, .card-title {
   }
   body { background: var(--color-white); }
   a[href]::after { content: " (" attr(href) ")"; font-size: var(--text-xs); }
+}
+
+body, button, input, select, textarea, optgroup, option, pre, code, kbd, samp {
+  font-family: var(--font-sans);
 }

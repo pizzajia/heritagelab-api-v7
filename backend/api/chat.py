@@ -103,6 +103,9 @@ def chat(payload: ChatRequest, request: Request,
         return fail(50401)
     except deepseek_client.UpstreamError as exc:
         text = str(exc)
+        from backend.services import personal
+        if personal.active(current_user.user_id,"deepseek"):
+            return fail(50201,message="个人 DeepSeek 调用失败，请检查密钥、余额和权限，未扣免费额度。")
         if not deepseek_client.is_configured():
             # 未配置密钥：普通用户只看到友好提示（不暴露变量名/路径），本次没有扣额度
             return fail(40302, message=deepseek_client.user_unavailable_message())

@@ -45,7 +45,11 @@ class ImageRequest(BaseModel):
 @router.get("/image/options")
 def image_options(current_user: UserOut = Depends(get_current_user)) -> JSONResponse:
     """页面需要的设计选项与“是否已配置密钥”。"""
-    return ok(image_service.options())
+    from backend.services import personal
+    options = image_service.options()
+    if personal.active(current_user.user_id,"ark"):
+        options["configured"] = True
+    return ok(options)
 
 
 @router.post("/generate-image")

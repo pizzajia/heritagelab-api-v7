@@ -83,6 +83,7 @@ _USAGE_QUERY = (
     "FROM ai_usage_log "
     "WHERE user_id = ? "
     "  AND quota_date = ? "
+    "  AND COALESCE(provider,'') NOT IN ('personal_deepseek','personal_ark') "
     "  AND status IN ('success', 'pending', 'unknown') "
     "GROUP BY feature_type"
 )
@@ -279,10 +280,12 @@ def _reserve_with_connection(conn, user_id: int, feature_type: str, request_id: 
     daily = _used_map(conn, user_id, quota_date)
     used = daily[feature_type]
     limit = _limit_for(feature_type)
-    if used >= limit:
+    personal_call = provider in ("personal_deepseek", "personal_ark")
+    if not personal_call and used >= limit:
         raise QuotaExhausted(feature_type, used, limit)
 
-    contest.reserve(conn, user_id, feature_type, request_id, daily)
+    if not personal_call:
+        contest.reserve(conn, user_id, feature_type, request_id, daily)
     # 3) 插入 pending（先占额度，再允许调用上游）
     try:
         cursor = conn.execute(_INSERT_PENDING, (
@@ -303,7 +306,7 @@ def _reserve_with_connection(conn, user_id: int, feature_type: str, request_id: 
         "status": "pending",
         "feature_type": feature_type,
         "quota_date": quota_date,
-        "remaining": max(0, limit - used - 1),
+        "remaining": max(0, limit - used - int(not personal_call)),
     }
 
 

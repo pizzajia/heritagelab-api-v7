@@ -8,3 +8,6 @@ onnxruntime==1.22.1
 resvg-py==0.2.6
 # S12.1：FastAPI 解析 multipart/form-data（图片上传）所需
 python-multipart==0.0.20
+
+cryptography==51.0.1
+alibabacloud-dysmsapi20170525==4.6.0

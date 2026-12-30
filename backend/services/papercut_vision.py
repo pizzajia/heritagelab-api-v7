@@ -26,12 +26,15 @@ def model_name():
     return os.getenv("ARK_PAPERCUT_VISION_MODEL", "").strip()
 
 
-def available():
-    return bool(model_name() and config.ARK_API_KEY)
+def available(api_key=None):
+    return bool(model_name() and (api_key or config.ARK_API_KEY))
 
 
-def analyze(image, opener=urlopen):
-    if not available():
+def analyze(image, opener=urlopen, api_key=None):
+    if api_key:
+        from backend.services.personal import secure_open
+        opener = secure_open
+    if not available(api_key):
         raise VisionUnavailable("视觉分析模型尚未配置")
     preview = image.copy().convert("RGB")
     preview.thumbnail((1024, 1024))
@@ -48,9 +51,9 @@ def analyze(image, opener=urlopen):
         {"type": "text", "text": prompt},
         {"type": "image_url", "image_url": {"url": data_uri}},
     ]}], "max_tokens": 800, "thinking": {"type": "disabled"}}
-    request = Request(config.ARK_BASE_URL.rstrip("/") + "/chat/completions",
+    request = Request(("https://ark.cn-beijing.volces.com/api/v3" if api_key else config.ARK_BASE_URL.rstrip("/")) + "/chat/completions",
                       data=json.dumps(payload).encode("utf-8"), method="POST",
-                      headers={"Authorization": "Bearer " + config.ARK_API_KEY,
+                      headers={"Authorization": "Bearer " + (api_key or config.ARK_API_KEY),
                                "Content-Type": "application/json"})
     try:
         with opener(request, timeout=config.AI_TIMEOUT_SECONDS) as response:

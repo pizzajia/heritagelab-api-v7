@@ -72,6 +72,11 @@
 
   function updateQuotaLine(data) {
     var line = $("[data-chat-quota]");
+    if (line && window.HeritageAuth?.getState().quota?.chat?.personal) {
+      line.hidden = false;
+      line.textContent = "个人 DeepSeek 密钥 · 由服务商计费";
+      return;
+    }
     // 同步发送按钮可用态：全站暂停或今日额度用完时禁用（pending 时由 setPending 管理）
     var sendBtn = $("[data-chat-send]");
     if (sendBtn && !state.pending) {

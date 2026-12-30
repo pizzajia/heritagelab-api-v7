@@ -72,6 +72,11 @@
 
   function updateQuotaLine(data) {
     var line = $("[data-chat-quota]");
+    if (line && window.HeritageAuth?.getState().quota?.chat?.personal) {
+      line.hidden = false;
+      line.textContent = "个人 DeepSeek 密钥 · 由服务商计费";
+      return;
+    }
     if (!line) return;
     if (data && data.quota) {
       line.hidden = false;

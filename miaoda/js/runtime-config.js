@@ -142,7 +142,7 @@ if (ctype.indexOf("application/json") < 0) return res;
 return res.clone().text().then(function (text) {
 var data;
 try { data = JSON.parse(text); } catch (e) { return res; }
-if (trusted(target) && typeof target === "string" && /\/api\/auth\/(login|register)/.test(target)
+if (trusted(target) && typeof target === "string" && /\/api\/auth\/(login|register|phone)/.test(target)
 && data && data.data && data.data.token) setToken(data.data.token);
 if (trusted(target) && typeof target === "string" && /\/api\/auth\/logout/.test(target)) setToken("");
 var out = JSON.stringify(data);

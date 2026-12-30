@@ -52,8 +52,8 @@ main.exhibit {width:min(92%,1440px);margin:0 auto;font:clamp(17px,1.4vw,22px)/1.
 .exhibit a.ex-button {color:white;background:var(--color-brand);padding:10px 22px;font-weight:600;font-size:clamp(16px,1.3vw,20px)}
 .exhibit a.ex-button:hover {background:var(--color-brand-dark);text-decoration:none}
 .ex-controls {margin-top:clamp(24px,5vw,76px);gap:10px}
-.ex-count {margin-right:14px;font:16px Georgia,serif}
-.ex-controls button {cursor:pointer;min-width:44px;min-height:44px;background:transparent;color:inherit;font:26px Georgia;border:0}
+.ex-count {margin-right:14px;font:16px var(--font-sans)}
+.ex-controls button {cursor:pointer;min-width:44px;min-height:44px;background:transparent;color:inherit;font:26px var(--font-sans);border:0}
 .ex-photo,.ex-tile {position:relative;display:block;aspect-ratio:3/2;overflow:hidden}
 .exhibit small {position:absolute;bottom:8px;right:8px;padding:2px 8px;background:color-mix(in srgb,var(--color-ink) 82%,transparent);color:white;font:12px/1.6 var(--font-sans)}
 .ex-heading {justify-content:space-between;margin:36px 0 22px}

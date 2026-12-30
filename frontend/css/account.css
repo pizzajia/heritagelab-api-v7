@@ -1,0 +1,22 @@
+.hl-account,.hl-phone,.hl-tabs {font-family:var(--font-sans);color:#49352b}
+.hl-account {box-sizing:border-box;width:min(540px,94vw);max-height:90dvh;overflow:auto;margin:auto;padding:clamp(16px,4vw,30px);border:1px solid #d8b997;border-top:5px solid var(--color-brand);border-radius:16px;background:#fffcf5;box-shadow:0 20px 80px #301b1540}
+.hl-account::backdrop {background:#29140f70}
+.hl-account header,.hl-row,.hl-tabs,.hl-actions {display:flex;align-items:center;gap:10px}
+.hl-account header {justify-content:space-between}
+.hl-account h2 {font-size:22px;margin:0;color:var(--color-brand)}
+.hl-account h3 {font-size:16px;margin:18px 0 6px}
+.hl-account section {border-top:1px solid #e7d7c6;padding-top:14px;margin-top:16px}
+.hl-account small,.hl-phone small {display:block;font-size:13px;color:#735c4c;line-height:1.65;margin:5px 0}
+.hl-account button,.hl-phone button,.hl-tabs button {cursor:pointer;background:transparent;border:1px solid #dabea6;border-radius:8px;color:var(--color-brand);font:inherit;font-size:14px;padding:9px 12px;white-space:nowrap}
+.hl-actions {flex-wrap:wrap;gap:7px}
+.hl-account input,.hl-phone input {display:block;min-width:0;width:100%;box-sizing:border-box;border:1px solid #d8c7b2;border-radius:8px;padding:11px;background:#fff;color:#37271d;font:inherit;margin:9px 0 12px}
+.hl-phone label {display:block;margin-top:14px;font-size:15px}
+.hl-phone .hl-primary {width:100%;font-size:16px;margin-top:8px}
+.hl-tabs {margin:14px 0}
+.hl-tabs button {flex:1}
+.hl-tabs [aria-pressed=true],.hl-account .hl-primary,.hl-phone .hl-primary {background:var(--color-brand);color:white;border-color:var(--color-brand)}
+.hl-account button:disabled,.hl-phone button:disabled {opacity:.6;cursor:default}
+.hl-account [role=status],.hl-phone [role=status] {font-size:14px;color:var(--color-brand);margin:6px 0}
+.hl-account button:hover,.hl-tabs button:hover,.hl-phone button:hover {border-color:var(--color-brand)}
+.hl-account :focus-visible,.hl-phone :focus-visible {outline:2px solid var(--color-brand);outline-offset:2px}
+.hl-phone[hidden],[data-auth-form][hidden] {display:none!important}
