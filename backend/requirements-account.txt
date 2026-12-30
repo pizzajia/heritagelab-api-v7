@@ -1,0 +1,2 @@
+cryptography==51.0.1
+alibabacloud-dysmsapi20170525==4.6.0

@@ -33,6 +33,9 @@ def install(app, host, upstream, port, max_body):
 
     @app.get("/")
     def home():
+        public = ROOT.parent / "dist" / "public" / "index.html"
+        if public.is_file():
+            return FileResponse(public)
         return RedirectResponse(SITE + "/")
 
     def asset(request: Request):
