@@ -37,6 +37,18 @@ class Budget(unittest.TestCase):
         if result["should_call"] and status:q.finish_quota(uid,rid,status,error_code=None if status=="success" else 50201)
         return result["should_call"]
 
+    def test_result(self):
+        from backend.api.image import image_result
+        from types import SimpleNamespace
+        import json
+        rid = uuid.uuid4().hex
+        self.reserve(1, rid=rid, status=None)
+        user = SimpleNamespace(user_id=1)
+        self.assertEqual(image_result(rid, SimpleNamespace(user_id=2)).status_code, 404)
+        self.assertEqual(json.loads(image_result(rid,user).body)["data"]["status"], "pending")
+        q.finish_quota(1,rid,"unknown",error_code=50402)
+        self.assertEqual(json.loads(image_result(rid,user).body)["data"]["status"], "unknown")
+
     def test_concurrent(self):
         def take(_):
             try:return self.reserve(1)

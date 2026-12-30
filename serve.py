@@ -17,6 +17,7 @@ def main():
     internal=18001 if port!=18001 else 18002
     os.environ.update(HL_STATE=str(root),COOKIE_SECURE="true",HERITAGE_DATA_SOURCE="sqlite")
     # Competition provider, feature and output limits cannot be raised by the web client.
+    os.environ.setdefault("ARK_IMAGE_TIMEOUT_SECONDS", "300")
     os.environ.update(AI_QUOTA_CHAT_PER_DAY="3", AI_QUOTA_IMAGE_PER_DAY="1",
                       AI_MAX_OUTPUT_TOKENS="512", DEEPSEEK_THINKING_MODE="disabled",
                       DEEPSEEK_MODEL="deepseek-flash", DEEPSEEK_BASE_URL="https://api.deepseek.com",
@@ -34,7 +35,7 @@ def main():
     try:
         procs.append(subprocess.Popen(cmd+["backend.main:app","--host","127.0.0.1","--port",str(internal),"--no-access-log"]))
         env={k:v for k,v in os.environ.items() if k in ("SYSTEMROOT","SystemRoot","PATH","TEMP","TMP","PYTHONUTF8","CORS_ALLOW_ORIGINS","PYTHONDONTWRITEBYTECODE")}
-        env.update(UPSTREAM=f"http://127.0.0.1:{internal}",BLOCK_ADMIN="1",GW_READ_TIMEOUT="180")
+        env.update(UPSTREAM=f"http://127.0.0.1:{internal}",BLOCK_ADMIN="1",GW_READ_TIMEOUT="330")
         procs.append(subprocess.Popen(cmd+["adapter.gateway:app","--host","127.0.0.1" if local else "0.0.0.0","--port",str(port),"--no-access-log"],env=env))
         while all(p.poll() is None for p in procs):
             if local and (root/"stop.local").exists():return

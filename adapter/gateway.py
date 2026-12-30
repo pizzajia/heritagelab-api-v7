@@ -156,15 +156,22 @@ async def proxy(rest: str, request: Request):
         return Response(content=payload, status_code=status, headers=out_headers)
 
     # 其余请求：逐块流式转发（SSE / 长响应不被缓冲）
-    conn = http.client.HTTPConnection(UP_HOST, UP_PORT, timeout=CONNECT_TIMEOUT)
+    def _open_stream():
+        conn = http.client.HTTPConnection(UP_HOST, UP_PORT, timeout=CONNECT_TIMEOUT)
+        try:
+            conn.request(method, path, body=body or None, headers=headers)
+            # Allow model inference before the first response header.
+            if conn.sock is not None:
+                conn.sock.settimeout(READ_TIMEOUT)
+            r = conn.getresponse()
+            return conn, r
+        except Exception:
+            conn.close()
+            raise
+
     try:
-        conn.request(method, path, body=body or None, headers=headers)
-        # Allow model inference before the first response header.
-        if conn.sock is not None:
-            conn.sock.settimeout(READ_TIMEOUT)
-        r = conn.getresponse()
-    except Exception:  # noqa: BLE001
-        conn.close()
+        conn, r = await run_in_threadpool(_open_stream)
+    except Exception:
         return Response(status_code=502, content=b'{"code":50200,"message":"upstream unavailable"}')
 
     out_headers = {k: v for (k, v) in r.getheaders() if k.lower() not in DROP_RES_HEADERS}

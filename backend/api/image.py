@@ -126,3 +126,25 @@ def get_image(image_id: str, download: int = 0,
         headers["Content-Disposition"] = 'attachment; filename="%s"' % filename
     return FileResponse(str(path), media_type=info.get("mime_type") or "image/png",
                         headers=headers)
+
+
+@router.get("/image/result/{request_id}")
+def image_result(request_id: str, current_user: UserOut = Depends(get_current_user)):
+    uid = current_user.user_id
+    if not image_service.REQUEST_ID_RE.fullmatch(request_id):
+        return fail(40401)
+    row = image_service._existing_usage(uid, request_id)
+    if not row:
+        return fail(40401)
+    result = None
+    if row["status"] == "success":
+        if not row["generated_image_id"]:
+            return fail(40401)
+        try:
+            result = image_service._image_payload(
+                uid, row["generated_image_id"], duplicate=True, request_id=request_id)
+        except image_service.ImageNotFound:
+            return fail(40401)
+    response = ok({"status": row["status"], "result": result})
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
