@@ -20,6 +20,7 @@
 - 数据库异常不在这里吞掉，交给 main.py 的全局处理器返回 50001，
   绝不“悄悄改回读 JSON”掩盖问题。
 """
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -149,6 +150,24 @@ def _build_where(category: str, keyword: str):
     return where, params
 
 
+_PENDING = re.compile(
+    r"待(?:进一步)?核实|尚未获得官方确认|还未确认|尚无可靠|待验证|未经证实|未得到证实|尚待查证|无法证实|尚未查证|暂未核实|未有定论|未能核实|未核实|尚未(?:获得|得到)?(?:官方)?确认|未经(?:官方)?(?:核实|确认)|"
+    r"有待(?:进一步)?考证|待考证|尚无定论|未获官方确认|待确认|待核查|无法核实|未被证实|尚待考证"
+)
+
+
+def public_text(value):
+    """Only expose complete statements before an editorial uncertainty note."""
+    if not isinstance(value, str):
+        return value
+    match = _PENDING.search(value)
+    if not match:
+        return value
+    prefix = value[:match.start()]
+    end = max(prefix.rfind(mark) for mark in "。！？\n")
+    return prefix[:end + 1].strip()
+
+
 def _list_item(row) -> dict:
     """把查询结果转成列表项：没有封面时 image_url 保持 None（与 JSON 版本一致）。"""
     return {
@@ -157,7 +176,7 @@ def _list_item(row) -> dict:
         "category": row["category"],
         "level": row["level"],
         "region": row["region"],
-        "description": row["description"],
+        "description": public_text(row["description"]),
         "image_url": _cover_url(row["id"], row["cover_path"]),
     }
 
@@ -236,7 +255,7 @@ def get_heritage(item_id: int, db_path=None) -> Optional[dict]:
     # 说明：id 9~13 在 JSON 里没有 history/craft_process/pattern/color 这几个键，
     # 而数据库里是 NULL。这里统一返回为 None，保证字段集合稳定，
     # 前端用 if (item[key]) 判断即可，不会显示“null”。绝不编造内容。
-    detail = {key: row[key] for key in DETAIL_FIELDS}
+    detail = {key: public_text(row[key]) for key in DETAIL_FIELDS}
     image_url = _cover_url(row["id"], row["cover_path"])
     if image_url:
         detail["image_url"] = image_url

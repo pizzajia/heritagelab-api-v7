@@ -95,6 +95,6 @@ def lookup(key, online=True):
             if found == tags:
                 tags = found
             else:
-                state = "官网未核实，使用本地审核资料"
+                state = "使用本地审核资料"
     return dict(key=key, name=profile["name"], url=profile["url"],
                 note=profile["note"], status=state, features=list(tags))

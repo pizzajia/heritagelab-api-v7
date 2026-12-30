@@ -162,6 +162,18 @@ class Budget(unittest.TestCase):
         with self.assertRaises(image_storage.StorageError):
             image_storage.fetch_image_url("http://localhost/img")
 
+    def test_public_answer(self):
+        from backend.services import chat_service as cs
+        raw="一、竹编\n\n类别为传统美术。\n\n二、资料待核实内容\n\n更早的省级名录批次与传承谱系。\n\n三、说明\n建议回查。"
+        self.assertEqual(cs.public_reply(raw),"一、竹编\n\n类别为传统美术。")
+        self.assertNotIn("传承谱系",cs.public_reply("传承谱系尚未获得官方确认。"))
+        self.assertNotIn("待核实",cs.SYSTEM_PROMPT)
+        with patch.object(cs,"_item_detail",return_value={"name":"竹编","source":"来源甲。待核实：传承谱系。"}):
+            context,pending=cs.build_context([{"id":12}])
+            self.assertFalse(pending)
+            self.assertIn("来源甲",context)
+            self.assertNotIn("传承谱系",context)
+
     def test_payload(self):
         data=sc.build_request("团花","2048x2048")
         self.assertNotIn("sequential_image_generation",data)

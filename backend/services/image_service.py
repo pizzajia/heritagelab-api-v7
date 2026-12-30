@@ -91,7 +91,7 @@ class ImageProjectError(Exception):
 
 
 class ImagePending(Exception):
-    """同一请求仍在处理中或结果待核实：不能重复调用上游。"""
+    """同一请求仍在处理中或结果暂未返回：不能重复调用上游。"""
 
 
 class ImageUnknown(Exception):
@@ -338,7 +338,7 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
             return _image_payload(user_id, row["generated_image_id"], db_path,
                                   moment, duplicate=True, request_id=rid)
         if status in ("pending", "unknown"):
-            raise ImagePending("该请求仍在处理或结果待核实，请勿重复提交")
+            raise ImagePending("该请求仍在处理或结果暂未返回，请勿重复提交")
         raise ImageUpstreamFailed("上一次生成已明确失败，请使用新的请求编号重新创作")
 
     _remember(rid, user_id, digest)
@@ -354,14 +354,14 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
     except seedream_client.UpstreamTimeout as exc:
         _log_upstream_failure(rid, exc, stage="generate_timeout")
         quota_service.finish_quota(user_id, rid, "unknown", db_path=db_path, moment=moment)
-        raise ImageUnknown("图片生成结果待核实，本次已占用额度，请勿重复提交")
+        raise ImageUnknown("图片生成结果暂未返回，本次已占用额度，请勿重复提交")
     except seedream_client.UpstreamError as exc:
         _log_upstream_failure(rid, exc, stage="generate")
         if exc.uncertain:
             # 5xx / 网络中断 / 响应不完整：无法确认是否已生成，保留 unknown
             quota_service.finish_quota(user_id, rid, "unknown", db_path=db_path,
                                        moment=moment)
-            raise ImageUnknown("图片生成结果待核实，本次已占用额度，请勿重复提交")
+            raise ImageUnknown("图片生成结果暂未返回，本次已占用额度，请勿重复提交")
         quota_service.finish_quota(user_id, rid, "failed", db_path=db_path,
                                    moment=moment, error_code=40003 if exc.sensitive else 50201)
         if exc.sensitive:
@@ -385,7 +385,7 @@ def generate(user_id, prompt, heritage_id=None, category="", style="", aspect="1
         logger.warning("Image response error rid=%s type=%s", rid, type(exc).__name__)
         # 未知异常同样无法确认上游是否已生成，按 unknown 保守处理
         quota_service.finish_quota(user_id, rid, "unknown", db_path=db_path, moment=moment)
-        raise ImageUnknown("图片生成结果待核实，本次已占用额度，请勿重复提交")
+        raise ImageUnknown("图片生成结果暂未返回，本次已占用额度，请勿重复提交")
 
     # 取得图片数据：优先 base64，其次安全下载临时链接
     try:

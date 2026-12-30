@@ -57,9 +57,9 @@ SYSTEM_PROMPT = (
     "工艺说明与创作建议。要求：\n"
     "1. 只依据【站内资料】与你确知的通识作答，不得编造名录批次、入选年份、级别、"
     "申报地区、传承人或参考网址。\n"
-    "2. 站内资料若标注“待核实”，要明确说明该部分尚未获得官方确认。\n"
-    "3. 区分三类内容：文化事实、资料待核实内容、现代设计建议；现代创意要标明是建议而非史实。\n"
-    "4. 资料不足或无法确定时，直接说明不确定，并给出可查证的方向，不要猜测。\n"
+    "2. 只输出有可靠依据的内容。名录批次、级别、地区、年代、传承谱系和人名仅可引用资料明示的事实。\n"
+    "3. 直接省略没有依据的说法、相关标题和核验说明。创作建议与史实分开。\n"
+    "4. 若没有可回答的事实，只建议用户换一个具体问题，不要推测或补写资料空白。\n"
     "5. 回答使用简体中文，条理清晰，控制在 600 字以内，不使用 Markdown 表格。"
 )
 
@@ -68,7 +68,31 @@ UNCERTAIN_MARKERS = (
     "资料不足", "资料未覆盖", "未覆盖", "缺乏可靠", "缺乏可靠依据", "暂无权威依据",
     "没有可靠", "不能编造", "无法编造", "我只能回答", "抱歉",
 )
-PENDING_MARKERS = ("待核实", "未能核实", "未核实")
+
+def public_reply(text):
+    """Omit uncertain sections, including unmarked lines under a flagged heading."""
+    sections = re.split(r"(?m)(?=^[ \t]*(?:#{1,6}\s+|(?:\*\*)?(?:[一二三四五六七八九十]+、|\d+[.、]\s*)))", text or "")
+    out = []
+    for section in sections:
+        section = section.strip()
+        if not section:
+            continue
+        lines = section.splitlines()
+        if heritage_service._PENDING.search(lines[0]) or is_unsure(lines[0]):
+            continue
+        if re.search(r"^(?:[一二三四五六七八九十]+、|\d+[.、])\s*(说明|核验说明|补充说明)\s*[:：]?$", lines[0]):
+            continue
+        kept = []
+        for line in lines:
+            if heritage_service._PENDING.search(line) or is_unsure(line):
+                break
+            kept.append(line)
+        if len(lines)>1 and len([v for v in kept if v.strip()])==1 and len(kept[0])<24:
+            continue
+        if kept:
+            out.append("\n".join(kept).strip())
+    return "\n\n".join(out) or "请换个角度提问，例如询问这项技艺的材料或制作步骤。"
+
 
 # 命中资料后按这些字段组织参考资料（顺序即提示词里的顺序）
 FIELD_LABELS = (
@@ -260,24 +284,22 @@ def build_context(items, db_path=None, focus=None):
     if not items:
         return "", False
 
-    lines = ["【站内资料】（来自本站非遗数据库；标注“待核实”的内容尚未获得官方确认）"]
+    lines = ["【站内资料】"]
     if focus:
         lines.append(
             "【当前对话项目】%s（用户使用“它”“这个项目”等代词时默认指该项目；"
             "若用户明确询问其他项目，则以用户新指定的项目为准）"
             % (focus.get("name") or ""))
-    pending = False
     for item in items:
-        detail = _item_detail(item, db_path)
-        if has_pending_fields(detail):
-            pending = True
+        detail = {k: heritage_service.public_text(v) for k,v in _item_detail(item, db_path).items()}
         parts = ["项目名称：%s" % (detail.get("name") or "")]
         for key, label in (("category", "类别"), ("region", "地区")):
             value = (detail.get(key) or "").strip()
             if value:
                 parts.append("%s：%s" % (label, value))
         level = (detail.get("level") or "").strip()
-        parts.append("级别：%s" % (level if level else "站内暂未填写（不要推断为国家级或省级）"))
+        if level:
+            parts.append("级别：%s" % level)
         if detail.get("description"):
             parts.append("简介：%s" % detail["description"])
         for key, label in FIELD_LABELS:
@@ -286,11 +308,7 @@ def build_context(items, db_path=None, focus=None):
                 parts.append("%s：%s" % (label, value[:FIELD_LIMIT]))
         lines.append("；".join(parts))
 
-    if pending:
-        lines.append("注意：上述资料有字段为空或标注“待核实”，回答时必须说明不确定，"
-                     "不得当作官方已确认事实，也不要编造批次、年份或传承人。")
-    lines.append("若上述资料没有回答用户的问题，请说明资料未覆盖，不要编造。")
-    return "\n".join(lines), pending
+    return "\n".join(lines), False
 
 
 def _item_detail(item, db_path=None):
@@ -301,17 +319,6 @@ def _item_detail(item, db_path=None):
         logger.warning("读取非遗详情失败，退回列表字段")
         detail = None
     return detail or item
-
-
-def has_pending_fields(detail):
-    """级别为空或任一字段带“待核实”标记，就认为这条资料仍需人工确认。"""
-    if not (detail.get("level") or "").strip():
-        return True
-    for key, _label in FIELD_LABELS:
-        text = detail.get(key) or ""
-        if any(marker in text for marker in PENDING_MARKERS):
-            return True
-    return False
 
 
 def is_unsure(reply):
@@ -369,6 +376,8 @@ def recent_history(session_id, db_path=None):
         if role not in ("user", "assistant"):
             continue
         content = (row["content"] or "")[:MAX_HISTORY_CHARS]
+        if role == "assistant":
+            content = public_reply(content)
         history.append({"role": role, "content": content})
     return history
 
@@ -483,7 +492,7 @@ def answer(user_id, message, session_id="", db_path=None, client=None,
         raise deepseek_client.UpstreamError("AI 调用失败，请稍后再试")
 
     quota_service.finish_quota(user_id, rid, "success", db_path=db_path, moment=moment)
-    reply = (reply or "").strip() or EMPTY_REPLY
+    reply = public_reply(reply)
     flag = source_flag_for(items, reply)
 
     # 只有真正拿到回答后才创建会话：502/504 等失败不会留下没有任何消息的空会话

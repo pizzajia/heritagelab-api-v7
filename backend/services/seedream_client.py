@@ -112,7 +112,7 @@ class UpstreamError(Exception):
 class UpstreamTimeout(UpstreamError):
     """超时或连接中断：结果未知，必须占用额度且不能自动重试。"""
 
-    def __init__(self, message="图片生成超时，结果待核实"):
+    def __init__(self, message="图片生成超时，结果暂未返回"):
         super().__init__(message, uncertain=True)
 
 
