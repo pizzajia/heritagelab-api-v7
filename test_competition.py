@@ -37,6 +37,18 @@ class Budget(unittest.TestCase):
         if result["should_call"] and status:q.finish_quota(uid,rid,status,error_code=None if status=="success" else 50201)
         return result["should_call"]
 
+    def test_image_limit_is_not_admin_error(self):
+        from backend.api.image import generate_image, ImageRequest
+        from types import SimpleNamespace
+        from backend.utils.response import fail
+        import json
+        with patch("backend.api.image.image_service.generate", side_effect=c.Denied("quota")):
+            response = generate_image(ImageRequest(), SimpleNamespace(client=None), SimpleNamespace(user_id=1))
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(json.loads(response.body)["code"], 42902)
+        self.assertEqual(json.loads(response.body)["message"], "quota")
+        self.assertEqual(fail(40303).status_code, 403)
+
     def test_result(self):
         from backend.api.image import image_result
         from types import SimpleNamespace

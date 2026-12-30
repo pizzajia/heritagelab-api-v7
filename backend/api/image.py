@@ -90,7 +90,7 @@ def generate_image(payload: ImageRequest, request: Request,
         # 50002 是已登记的业务错误码，允许返回我们写好的中文提示
         return fail(50002, message=str(exc))
     except contest.Denied as exc:
-        return fail(40303, message=str(exc))
+        return fail(42902, message=str(exc))
     except quota_service.QuotaExhausted:
         return fail(42902, message="此项体验额度已用完。")
     except quota_service.QuotaLockTimeout:

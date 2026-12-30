@@ -92,7 +92,7 @@ def chat(payload: ChatRequest, request: Request,
     except chat_service.ChatBusyError:
         return fail(42901, message="这次提问正在处理中，请勿重复发送")
     except contest.Denied as exc:
-        return fail(40303, message=str(exc))
+        return fail(42902, message=str(exc))
     except quota_service.QuotaExhausted:
         return fail(42902, message="此项体验额度已用完。")
     except quota_service.QuotaLockTimeout:
