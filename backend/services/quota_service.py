@@ -242,14 +242,14 @@ def get_quota_snapshot(user_id: int, db_path=None, moment=None) -> dict:
     # 数据库异常不吞掉：让上层返回 50001，而不是伪装成“额度为 0/为满”
     with database.get_connection(db_path) as conn:
         used = _used_map(conn, user_id, quota_date)
-        activity = contest.snapshot(conn, user_id)
-        reset_at = activity["ends_at"]
-        for feature in (FEATURE_CHAT, FEATURE_IMAGE):
-            used[feature] = _limit_for(feature) - activity[feature]
+        activity = contest.snapshot(conn, user_id, used)
+        reset_at = min(reset_at, activity["ends_at"])
+        items = {key: _build_item(key, count) for key, count in used.items()}
+        for key, item in items.items():
+            item["remaining"] = activity[key]
 
     return {
-        FEATURE_CHAT: _build_item(FEATURE_CHAT, used[FEATURE_CHAT]),
-        FEATURE_IMAGE: _build_item(FEATURE_IMAGE, used[FEATURE_IMAGE]),
+        **items,
         "quota_date": quota_date,
         "reset_at": reset_at,
         "timezone": time_utils.TIMEZONE_NAME,
@@ -276,12 +276,13 @@ def _reserve_with_connection(conn, user_id: int, feature_type: str, request_id: 
         return _duplicate_result(conn, user_id, feature_type, request_id, existing, moment)
 
     # 2) 统计 + 判断额度（同一连接、同一事务）
-    used = _used_map(conn, user_id, quota_date)[feature_type]
+    daily = _used_map(conn, user_id, quota_date)
+    used = daily[feature_type]
     limit = _limit_for(feature_type)
     if used >= limit:
         raise QuotaExhausted(feature_type, used, limit)
 
-    contest.reserve(conn, user_id, feature_type, request_id)
+    contest.reserve(conn, user_id, feature_type, request_id, daily)
     # 3) 插入 pending（先占额度，再允许调用上游）
     try:
         cursor = conn.execute(_INSERT_PENDING, (

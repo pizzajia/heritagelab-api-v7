@@ -11,7 +11,6 @@ LOG = logging.getLogger(__name__)
 CN = timezone(timedelta(hours=8))
 HARD_END = int(datetime(2027, 1, 1, 22, 0, tzinfo=CN).timestamp())
 COST = {"image": 150000, "chat": 20000}
-PERSON = {"image": 1, "chat": 3}
 TOTAL = {"image": 20, "chat": 60}
 SLOTS = {"image": 1, "chat": 2}
 CAP = 4200000
@@ -41,25 +40,27 @@ def window(db):
     return bool(enabled() and start and start <= time.time() < end), end
 
 
-def snapshot(db, uid):
+def snapshot(db, uid, used=None):
+    from backend.services import quota_service as quota
+    if used is None:
+        today = quota.time_utils.get_quota_date(quota.time_utils.now_cn())
+        used = quota._used_map(db, uid, today)
     active, end = window(db)
     info = {"bound": True, "active": active,
             "ends_at": datetime.fromtimestamp(end, CN).strftime("%Y-%m-%d %H:%M:%S")}
     spent = db.execute("SELECT COALESCE(SUM(cost),0) FROM contest_spend").fetchone()[0]
     for kind in COST:
-        total, mine = db.execute(
-            "SELECT COUNT(*),COUNT(CASE WHEN uid=? THEN 1 END) FROM contest_spend WHERE kind=?",
-            (uid, kind)).fetchone()
+        total = db.execute("SELECT COUNT(*) FROM contest_spend WHERE kind=?", (kind,)).fetchone()[0]
         paused = (os.getenv("HL_STOP_" + kind.upper()) == "yes" or
                   db.execute("SELECT 1 FROM contest_stop WHERE kind=?", (kind,)).fetchone())
         key = config.ARK_API_KEY if kind == "image" else config.DEEPSEEK_API_KEY
-        info[kind] = max(0, min(PERSON[kind] - mine, TOTAL[kind] - total,
+        info[kind] = max(0, min(quota._limit_for(kind) - used[kind], TOTAL[kind] - total,
                                 (CAP - spent) // COST[kind])) if active and key and not paused else 0
     return info
 
 
-def reserve(db, uid, kind, rid):
-    info = snapshot(db, uid)
+def reserve(db, uid, kind, rid, used=None):
+    info = snapshot(db, uid, used)
     if not info["active"]:
         raise Denied("评委体验未开放或已结束。")
     if not info[kind]:

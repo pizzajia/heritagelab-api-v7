@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 root = tempfile.TemporaryDirectory()
 os.environ.update(HL_STATE=root.name, HL_ENABLE_REAL_AI="yes", ARK_API_KEY="fake",
-                  DEEPSEEK_API_KEY="fake", AI_QUOTA_CHAT_PER_DAY="3", AI_QUOTA_IMAGE_PER_DAY="1",
+                  DEEPSEEK_API_KEY="fake", AI_QUOTA_CHAT_PER_DAY="5", AI_QUOTA_IMAGE_PER_DAY="5",
                   ARK_IMAGE_MODEL="doubao-seedream-5-0-flash-260915", AI_MAX_OUTPUT_TOKENS="512")
 
 from backend import config
@@ -65,21 +65,36 @@ class Budget(unittest.TestCase):
         def take(_):
             try:return self.reserve(1)
             except (c.Denied,q.QuotaExhausted):return False
-        with ThreadPoolExecutor(8) as pool:self.assertEqual(sum(pool.map(take,range(8))),1)
+        with ThreadPoolExecutor(8) as pool:self.assertEqual(sum(pool.map(take,range(8))),5)
 
     def test_duplicate_time_and_restart(self):
         self.assertTrue(self.reserve(1,rid="same",status="unknown"))
         self.assertFalse(self.reserve(1,rid="same"))
         self.clock.return_value+=86400
         c.install()
-        with self.assertRaises((c.Denied,q.QuotaExhausted)):self.reserve(1)
+        self.assertTrue(self.reserve(1))
         self.clock.return_value+=172800
         c.install()
         with self.assertRaises(c.Denied):self.reserve(1,"chat")
 
+    def test_daily_limits(self):
+        from datetime import timedelta
+        for feature in ("chat", "image"):
+            for _ in range(5):
+                self.assertTrue(self.reserve(1,feature))
+            with self.assertRaises(q.QuotaExhausted):
+                self.reserve(1,feature)
+        today = q.time_utils.now_cn()
+        for feature in ("chat", "image"):
+            self.assertEqual(q.get_quota_snapshot(1,moment=today)[feature], dict(limit=5,used=5,remaining=0))
+            self.assertEqual(q.get_quota_snapshot(1,moment=today+timedelta(days=1))[feature]["remaining"],5)
+        with database.get_connection() as db:
+            self.assertEqual(db.execute("SELECT SUM(cost) FROM contest_spend").fetchone()[0],850000)
+
     def test_breaker(self):
         self.reserve(1,status="failed")
         self.reserve(2,status="failed")
+        self.assertEqual(q.get_quota_snapshot(3)["image"],dict(limit=5,used=0,remaining=0))
         with self.assertRaises(c.Denied):self.reserve(3)
         self.assertTrue(self.reserve(3,"chat"))
 

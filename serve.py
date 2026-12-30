@@ -18,7 +18,7 @@ def main():
     os.environ.update(HL_STATE=str(root),COOKIE_SECURE="true",HERITAGE_DATA_SOURCE="sqlite")
     # Competition provider, feature and output limits cannot be raised by the web client.
     os.environ.setdefault("ARK_IMAGE_TIMEOUT_SECONDS", "300")
-    os.environ.update(AI_QUOTA_CHAT_PER_DAY="3", AI_QUOTA_IMAGE_PER_DAY="1",
+    os.environ.update(AI_QUOTA_CHAT_PER_DAY="5", AI_QUOTA_IMAGE_PER_DAY="5",
                       AI_MAX_OUTPUT_TOKENS="512", DEEPSEEK_THINKING_MODE="disabled",
                       DEEPSEEK_MODEL="deepseek-flash", DEEPSEEK_BASE_URL="https://api.deepseek.com",
                       ARK_IMAGE_MODEL="doubao-seedream-5-0-flash-260915",
