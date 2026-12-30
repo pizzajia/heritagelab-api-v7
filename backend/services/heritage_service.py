@@ -98,7 +98,9 @@ def _cover_url(item_id: int, path: Optional[str]) -> Optional[str]:
     """公开接口只返回受控读取地址；无授权或路径非法时返回 None。"""
     if not _valid_cover_rel_path(path):
         return None
-    return "/api/heritage/%d/image" % int(item_id)
+    import os
+    origin = os.environ.get("HL_PUBLIC_COVER_ORIGIN", "").rstrip("/")
+    return origin + "/api/heritage/%d/image" % int(item_id)
 
 
 def resolve_heritage_image_path(rel_path):

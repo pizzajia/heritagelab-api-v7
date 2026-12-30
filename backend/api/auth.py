@@ -40,7 +40,7 @@ login_limiter = SlidingWindowLimiter(limit=LOGIN_LIMIT_PER_MINUTE, window_second
 # 用户 SQL（参数化，避免注入）
 _SELECT_USER_FOR_LOGIN = (
     'SELECT id, username, nickname, status, password_hash, password_salt, hash_iterations '
-    'FROM "user" WHERE username = ?'
+    """FROM "user" WHERE username = ? AND role = 'user'"""
 )
 _INSERT_USER = (
     'INSERT INTO "user" '

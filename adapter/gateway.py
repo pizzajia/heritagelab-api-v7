@@ -6,7 +6,7 @@
 1. **彻底移除 `?token=` 支持**：令牌只认 `Authorization: Bearer`，不再出现在任何 URL / 访问日志里；
 2. **流式转发**：除登录/注册（需注入 data.token）外，一律逐块转发（SSE / 长响应不被缓冲）；
 3. **默认拒绝**：CORS 白名单为空时拒绝一切跨域请求（403），不做任何默认放行；
-4. 管理面（/admin、/api/admin/*）在网关层 404；上游仅内网可达。
+4. 管理接口走独立同源入口，普通 Bearer 网关拒绝管理请求。
 
 安全边界：原版普通 API 不校验 Origin，管理面校验由原版自身完成且被网关整体隔离。
 """
@@ -85,6 +85,8 @@ def _fwd_headers(request: Request, token: str) -> dict:
 
 @app.options("/{path:path}")
 async def preflight(path: str, request: Request):
+    if _is_admin(request.url.path):
+        return Response(status_code=403)
     origin = (request.headers.get("origin") or "").rstrip("/")
     if not origin or origin not in ORIGINS:
         return Response(status_code=403, content=b'{"code":40300,"message":"origin not allowed"}')
@@ -106,6 +108,11 @@ async def health():
         return Response(status_code=503)
     finally:
         conn.close()
+
+
+if os.getenv("ADMIN_HTTPS_HOST"):
+    from adapter.management import install
+    install(app, os.environ["ADMIN_HTTPS_HOST"], UP_HOST, UP_PORT, MAX_BODY)
 
 
 @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])

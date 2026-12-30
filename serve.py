@@ -26,8 +26,23 @@ def main():
                       ARK_IMAGE_RESPONSE_FORMAT="url", ARK_PAPERCUT_VISION_MODEL="")
     if os.getenv("HL_ENABLE_REAL_AI")!="yes":
         for k in ("DEEPSEEK_API_KEY","ARK_API_KEY"):os.environ.pop(k,None)
+    if not local:
+        os.environ["HL_PUBLIC_COVER_ORIGIN"]="https://heritagelab-api-v7-production.up.railway.app"
+    first_admin=os.environ.pop("HL_FIRST_ADMIN", "")
     base=[sys.executable,"-B"]
     subprocess.run(base+["init_public_data.py","--db",str(root/"data/app.db")],check=True)
+    if first_admin and not local:
+        from backend.db.bootstrap_admin import run_bootstrap
+        from backend.db import database
+        with database.get_connection() as db:
+            existing = db.execute("SELECT 1 FROM user WHERE role='admin' LIMIT 1").fetchone()
+        if not existing:
+            username, _, password = first_admin.partition(":")
+            if len(password) >= 24 and username:
+                result = run_bootstrap(input_fn=lambda _:username, getpass_fn=lambda _:password)
+                print("Admin bootstrap status", result)
+            password = None
+        first_admin = None
     cmd=base+["-m","uvicorn"]
     procs=[]
     def stop(*args):raise SystemExit(0)
@@ -36,6 +51,8 @@ def main():
         procs.append(subprocess.Popen(cmd+["backend.main:app","--host","127.0.0.1","--port",str(internal),"--no-access-log"]))
         env={k:v for k,v in os.environ.items() if k in ("SYSTEMROOT","SystemRoot","PATH","TEMP","TMP","PYTHONUTF8","CORS_ALLOW_ORIGINS","PYTHONDONTWRITEBYTECODE")}
         env.update(UPSTREAM=f"http://127.0.0.1:{internal}",BLOCK_ADMIN="1",GW_READ_TIMEOUT="330")
+        if not local:
+            env["ADMIN_HTTPS_HOST"]="heritagelab-api-v7-production.up.railway.app"
         procs.append(subprocess.Popen(cmd+["adapter.gateway:app","--host","127.0.0.1" if local else "0.0.0.0","--port",str(port),"--no-access-log"],env=env))
         while all(p.poll() is None for p in procs):
             if local and (root/"stop.local").exists():return
