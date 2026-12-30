@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="查看作品图片、标题、简介与发布信息。">
+  <meta property="og:title" content="作品详情 - 非遗文化工坊">
+  <meta property="og:description" content="查看作品图片、标题、简介与发布信息。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="非遗文化工坊">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>作品详情 - 非遗文化工坊</title>
+  <link rel="stylesheet" href="../css/tokens.css?v=4">
+  <link rel="stylesheet" href="../css/heritage-states.css?v=3">
+  <link rel="stylesheet" href="../css/style.css?v=4">
+  <link rel="stylesheet" href="../css/auth.css?v=3">
+  <link rel="stylesheet" href="../css/heritage.css?v=2">
+  <link rel="stylesheet" href="../css/works.css?v=1">
+  <link rel="stylesheet" href="../css/guide.css?v=2">
+  <link rel="stylesheet" href="/css/exhibition.css?v=4">
+  <link rel="stylesheet" data-nav-style href="../css/nav.css?v=4">
+  <script src="/js/runtime-config.js"></script>
+  <script src="../js/dom-utils.js?v=1" defer></script>
+  <script src="../js/routes.js?v=3" defer></script>
+  <script src="../js/site-meta.js?v=1" defer></script>
+  <script src="../js/icons.js?v=1" defer></script>
+  <script src="../js/illustrations.js?v=1" defer></script>
+  <script src="../js/placeholder.js?v=1" defer></script>
+  <script src="../js/confirm-dialog.js?v=1" defer></script>
+  <script src="../js/heritage-states.js?v=1" defer></script>
+  <script src="../js/skeleton-boot.js?v=1" defer></script>
+  <script src="../js/app-store.js?v=2" defer></script>
+  <script src="../js/url-state.js?v=1" defer></script>
+  <script src="../js/http.js?v=1" defer></script>
+  <script src="../js/api.js?v=1" defer></script>
+  <script src="../js/chat-core.js?v=1" defer></script>
+  <script src="../js/site-chrome.js?v=2" defer></script>
+  <script src="../js/site-nav.js?v=5" defer></script>
+  <script src="../js/works-common.js?v=1" defer></script>
+  <script src="../js/auth.js?v=3" defer></script>
+  <script src="../js/guide.js?v=5" defer></script>
+  <script src="../js/artwork-detail.js?v=2" defer></script>
+</head>
+<body class="archive-page works-page artwork-detail-page">
+  <div data-site-header></div>
+
+  <main class="artwork-detail-main">
+    <nav class="breadcrumb breadcrumb--detail" aria-label="面包屑">
+      <a href="works.html">作品广场</a><span>/</span><span data-crumb>作品详情</span>
+    </nav>
+
+    <div id="detailLoading" class="state-box state-box--loading" role="status" aria-busy="true" data-skeleton="detail" data-skeleton-count="1" data-skeleton-message="正在加载作品…">
+      <h2>正在加载作品…</h2>
+    </div>
+
+    <section id="detailError" class="state-box" hidden role="alert">
+      <h2 data-error-title>作品无法查看</h2>
+      <p data-error-text>作品不存在或未公开。</p>
+      <div class="state-box-actions">
+        <button class="btn btn-solid" type="button" id="detailRetry" hidden>重新加载</button>
+        <a class="btn" href="works.html">返回作品广场</a>
+      </div>
+    </section>
+
+    <section id="detailContent" hidden aria-live="polite">
+      <div class="artwork-detail-layout">
+        <figure class="detail-figure">
+          <img id="detailImage" alt="作品图片" decoding="async" loading="lazy">
+          <figcaption id="detailImageFallback" class="detail-fallback" hidden>作品图片暂时无法显示</figcaption>
+        </figure>
+        <div class="detail-info">
+          <div class="work-badges">
+            <span class="work-chip" id="detailSource"></span>
+            <span class="work-chip is-status-pending_review" id="detailStatus" hidden></span>
+          </div>
+          <h1 class="detail-title" id="detailTitle">作品详情</h1>
+          <div class="detail-meta">
+            <p>作者：<span id="detailAuthor">—</span></p>
+            <p>发布时间：<span id="detailDate">—</span></p>
+            <p>作品来源：<span id="detailSourceText">—</span></p>
+          </div>
+          <h2 class="detail-section-title">创作简介</h2>
+          <p class="detail-description" id="detailDescription">—</p>
+          <div class="detail-actions">
+            <a class="btn btn-solid" href="works.html">返回作品广场</a>
+            <a class="btn" href="upload.html">上传我的作品</a>
+            <a class="btn" href="image-create.html">AI 创作</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+
+</body>
+</html>
