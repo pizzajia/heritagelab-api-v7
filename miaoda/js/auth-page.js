@@ -214,7 +214,6 @@
     var form = $("[data-auth-form]");
     if (!form) return;
     form.addEventListener("submit", onSubmit);
-    if (window.HLAccount) HLAccount.setup(form, goAfterAuth);
     bindPasswordToggle();
     crossLink();
 

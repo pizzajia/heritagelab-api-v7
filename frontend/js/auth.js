@@ -361,7 +361,7 @@
       myWorks.href = sitePage("my-works.html");
       myWorks.className = "nav-link";
       myWorks.textContent = "我的作品";
-      var settings = el("button", "link-btn", "账号与 API Key");
+      var settings = el("button", "link-btn", "高级设置");
       settings.type = "button";
       settings.addEventListener("click", function () {
         details.open = false;
