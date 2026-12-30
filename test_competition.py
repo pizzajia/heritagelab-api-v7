@@ -23,7 +23,7 @@ class Budget(unittest.TestCase):
     def setUp(self):
         config.DB_PATH = config.DATA_DIR / (uuid.uuid4().hex + ".db")
         init_db(include_s12=True, include_v13=True, include_v14=True, include_v15=True)
-        clock = patch.object(c.time,"time",return_value=c.HARD_END-300000)
+        clock = patch.object(c.time,"time",return_value=1798500000)
         self.clock=clock.start()
         self.addCleanup(clock.stop)
         c.install()
@@ -73,9 +73,15 @@ class Budget(unittest.TestCase):
         self.clock.return_value+=86400
         c.install()
         self.assertTrue(self.reserve(1))
-        self.clock.return_value+=172800
+        self.clock.return_value+=365*86400
         c.install()
-        with self.assertRaises(c.Denied):self.reserve(1,"chat")
+        self.assertTrue(self.reserve(1,"chat"))
+        self.assertTrue(self.reserve(1,"image"))
+        with database.get_connection() as db:
+            info=c.snapshot(db,1)
+            self.assertTrue(info["active"])
+            self.assertIsNone(info["ends_at"])
+            self.assertEqual(db.execute("SELECT sum(cost) FROM contest_spend").fetchone()[0],470000)
 
     def test_daily_limits(self):
         from datetime import timedelta
@@ -116,6 +122,10 @@ class Budget(unittest.TestCase):
         for i in range(1,21):
             for _ in range(3):self.assertTrue(self.reserve(i,"chat"))
             self.assertTrue(self.reserve(i))
+        self.clock.return_value+=365*86400
+        c.install()
+        with database.get_connection() as db:
+            self.assertFalse(c.snapshot(db,21)["active"])
         with self.assertRaises(c.Denied):self.reserve(21)
         with self.assertRaises(c.Denied):self.reserve(21,"chat")
         with database.get_connection() as db:
@@ -124,6 +134,15 @@ class Budget(unittest.TestCase):
         item=q.get_quota_snapshot(21)["image"]
         self.assertEqual((item["remaining"],item["available"]),(5,0))
         self.assertIn("全站",item["service_message"])
+
+    def test_budget_without_type_limits(self):
+        with patch.object(c,"CAP",170000):
+            self.assertTrue(self.reserve(1,"image"))
+            with self.assertRaises(c.Denied):self.reserve(2,"image")
+            self.assertTrue(self.reserve(2,"chat"))
+            c.install()
+            for kind in ("image","chat"):
+                with self.assertRaises(c.Denied):self.reserve(3,kind)
 
     def test_switch_slots_and_cap(self):
         with patch.dict(os.environ,HL_STOP_IMAGE="yes"):

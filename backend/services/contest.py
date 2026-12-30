@@ -2,14 +2,11 @@
 import logging
 import os
 import time
-from datetime import datetime, timedelta, timezone
 
 from backend import config
 from backend.db import database
 
 LOG = logging.getLogger(__name__)
-CN = timezone(timedelta(hours=8))
-HARD_END = int(datetime(2027, 1, 1, 22, 0, tzinfo=CN).timestamp())
 COST = {"image": 150000, "chat": 20000}
 TOTAL = {"image": 20, "chat": 60}
 SLOTS = {"image": 1, "chat": 2}
@@ -24,7 +21,6 @@ def enabled():
 
 def install():
     with database.transaction(immediate=True) as db:
-        db.execute("CREATE TABLE IF NOT EXISTS contest_clock(id INTEGER PRIMARY KEY CHECK(id=1),started INTEGER NOT NULL)")
         db.execute("""CREATE TABLE IF NOT EXISTS contest_spend(
             rid TEXT PRIMARY KEY,uid INTEGER NOT NULL,kind TEXT NOT NULL,
             cost INTEGER NOT NULL,created INTEGER NOT NULL)""")
@@ -40,15 +36,6 @@ def install():
                   AND a.generated_image_id IS NOT NULL
                   AND s.rowid=(SELECT MAX(rowid) FROM contest_spend WHERE kind='image')
             )""", (rid,))
-        if enabled() and config.ARK_API_KEY and config.DEEPSEEK_API_KEY:
-            db.execute("INSERT OR IGNORE INTO contest_clock VALUES (1,?)", (int(time.time()),))
-
-
-def window(db):
-    row = db.execute("SELECT started FROM contest_clock WHERE id=1").fetchone()
-    start = row[0] if row else 0
-    end = min(start + 72 * 3600, HARD_END) if start else HARD_END
-    return bool(enabled() and start and start <= time.time() < end), end
 
 
 def snapshot(db, uid, used=None):
@@ -56,10 +43,9 @@ def snapshot(db, uid, used=None):
     if used is None:
         today = quota.time_utils.get_quota_date(quota.time_utils.now_cn())
         used = quota._used_map(db, uid, today)
-    active, end = window(db)
-    info = {"bound": True, "active": active, "service_messages": {},
-            "ends_at": datetime.fromtimestamp(end, CN).strftime("%Y-%m-%d %H:%M:%S")}
     spent = db.execute("SELECT COALESCE(SUM(cost),0) FROM contest_spend").fetchone()[0]
+    active = enabled() and CAP - spent >= min(COST.values())
+    info = {"bound": True, "active": active, "service_messages": {}, "ends_at": None}
     for kind in COST:
         total = db.execute("SELECT COUNT(*) FROM contest_spend WHERE kind=?", (kind,)).fetchone()[0]
         paused = (os.getenv("HL_STOP_" + kind.upper()) == "yes" or
@@ -67,8 +53,8 @@ def snapshot(db, uid, used=None):
         key = config.ARK_API_KEY if kind == "image" else config.DEEPSEEK_API_KEY
         label = "生图" if kind == "image" else "问答"
         message = ""
-        if not active:
-            message = "站方 AI 服务当前不在开放时段。"
+        if not enabled():
+            message = "站方 AI 服务已暂停。"
         elif paused or not key:
             message = f"全站{label}服务暂时停用，个人额度保留，请等待服务恢复。"
         elif total >= TOTAL[kind] or spent + COST[kind] > CAP:

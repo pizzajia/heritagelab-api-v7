@@ -243,7 +243,6 @@ def get_quota_snapshot(user_id: int, db_path=None, moment=None) -> dict:
     with database.get_connection(db_path) as conn:
         used = _used_map(conn, user_id, quota_date)
         activity = contest.snapshot(conn, user_id, used)
-        reset_at = min(reset_at, activity["ends_at"])
         items = {key: _build_item(key, count) for key, count in used.items()}
         for key, item in items.items():
             item["available"] = activity[key]
