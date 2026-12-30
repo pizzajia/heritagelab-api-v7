@@ -46,7 +46,7 @@ def snapshot(db, uid, used=None):
         today = quota.time_utils.get_quota_date(quota.time_utils.now_cn())
         used = quota._used_map(db, uid, today)
     active, end = window(db)
-    info = {"bound": True, "active": active,
+    info = {"bound": True, "active": active, "service_messages": {},
             "ends_at": datetime.fromtimestamp(end, CN).strftime("%Y-%m-%d %H:%M:%S")}
     spent = db.execute("SELECT COALESCE(SUM(cost),0) FROM contest_spend").fetchone()[0]
     for kind in COST:
@@ -54,17 +54,26 @@ def snapshot(db, uid, used=None):
         paused = (os.getenv("HL_STOP_" + kind.upper()) == "yes" or
                   db.execute("SELECT 1 FROM contest_stop WHERE kind=?", (kind,)).fetchone())
         key = config.ARK_API_KEY if kind == "image" else config.DEEPSEEK_API_KEY
-        info[kind] = max(0, min(quota._limit_for(kind) - used[kind], TOTAL[kind] - total,
-                                (CAP - spent) // COST[kind])) if active and key and not paused else 0
+        label = "生图" if kind == "image" else "问答"
+        message = ""
+        if not active:
+            message = "站方 AI 服务当前不在开放时段。"
+        elif paused or not key:
+            message = f"全站{label}服务暂时停用，个人额度保留，请等待服务恢复。"
+        elif total >= TOTAL[kind] or spent + COST[kind] > CAP:
+            message = f"全站{label}可用额度不足，个人额度保留。"
+        info["service_messages"][kind] = message
+        info[kind] = 0 if message else max(0, min(
+            quota._limit_for(kind) - used[kind], TOTAL[kind] - total, (CAP - spent) // COST[kind]))
     return info
 
 
 def reserve(db, uid, kind, rid, used=None):
     info = snapshot(db, uid, used)
-    if not info["active"]:
-        raise Denied("评委体验未开放或已结束。")
+    if info["service_messages"][kind]:
+        raise Denied(info["service_messages"][kind])
     if not info[kind]:
-        raise Denied("此功能的体验额度已用完或已暂停。")
+        raise Denied("今日个人额度已用完。")
     pending = db.execute("""SELECT COUNT(*) FROM contest_spend s
         LEFT JOIN ai_usage_log a ON a.request_id=s.rid
         WHERE s.kind=? AND (a.status IS NULL OR a.status='pending')""", (kind,)).fetchone()[0]

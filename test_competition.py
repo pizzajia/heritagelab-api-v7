@@ -86,15 +86,28 @@ class Budget(unittest.TestCase):
                 self.reserve(1,feature)
         today = q.time_utils.now_cn()
         for feature in ("chat", "image"):
-            self.assertEqual(q.get_quota_snapshot(1,moment=today)[feature], dict(limit=5,used=5,remaining=0))
+            self.assertEqual(q.get_quota_snapshot(1,moment=today)[feature], dict(limit=5,used=5,remaining=0,available=0,service_message=""))
             self.assertEqual(q.get_quota_snapshot(1,moment=today+timedelta(days=1))[feature]["remaining"],5)
         with database.get_connection() as db:
             self.assertEqual(db.execute("SELECT SUM(cost) FROM contest_spend").fetchone()[0],850000)
 
+    def test_personal_remaining_while_paused(self):
+        self.reserve(1,status="unknown")
+        self.reserve(2,status="unknown")
+        data=q.get_quota_snapshot(1)
+        item=data["image"]
+        self.assertEqual((item["used"],item["remaining"],item["available"]),(1,4,0))
+        self.assertEqual(data["chat"]["available"],5)
+        with self.assertRaisesRegex(c.Denied,"全站生图"):
+            self.reserve(1)
+        self.assertEqual(q.get_quota_snapshot(1),data)
+
     def test_breaker(self):
         self.reserve(1,status="failed")
         self.reserve(2,status="failed")
-        self.assertEqual(q.get_quota_snapshot(3)["image"],dict(limit=5,used=0,remaining=0))
+        item=q.get_quota_snapshot(3)["image"]
+        self.assertEqual((item["used"],item["remaining"],item["available"]),(0,5,0))
+        self.assertIn("暂时停用",item["service_message"])
         with self.assertRaises(c.Denied):self.reserve(3)
         self.assertTrue(self.reserve(3,"chat"))
 
@@ -107,6 +120,9 @@ class Budget(unittest.TestCase):
         with database.get_connection() as db:
             self.assertEqual(tuple(db.execute("SELECT count(*),sum(cost) FROM contest_spend").fetchone()),(80,4200000))
             self.assertEqual(c.snapshot(db,1)["image"],0)
+        item=q.get_quota_snapshot(21)["image"]
+        self.assertEqual((item["remaining"],item["available"]),(5,0))
+        self.assertIn("全站",item["service_message"])
 
     def test_switch_slots_and_cap(self):
         with patch.dict(os.environ,HL_STOP_IMAGE="yes"):

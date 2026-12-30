@@ -246,7 +246,8 @@ def get_quota_snapshot(user_id: int, db_path=None, moment=None) -> dict:
         reset_at = min(reset_at, activity["ends_at"])
         items = {key: _build_item(key, count) for key, count in used.items()}
         for key, item in items.items():
-            item["remaining"] = activity[key]
+            item["available"] = activity[key]
+            item["service_message"] = activity["service_messages"][key]
 
     return {
         **items,
